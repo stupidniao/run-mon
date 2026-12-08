@@ -6,9 +6,10 @@ Branch: `stupidniao/runmon-task-1`. Baseline: `61119ce`.
 ## Status
 
 Task 1 implementation is complete on the task branch and all local quality checks
-were observed green. Controller review has **not** happened yet, so this report
-is not review acceptance and does not authorize integration. Tasks 2–7 remain
-unstarted. No Android, map, storage, replay, or device PoC was run.
+were observed green. Controller review of `61119ce..3e0fc1a` requested one
+documentation correction, addressed in the review-fix commit; review acceptance
+and integration are still pending. Tasks 2–7 remain unstarted. No Android, map,
+storage, replay, or device PoC was run.
 
 ## Implementation and files
 
@@ -161,4 +162,22 @@ interaction was exercised.
   prerequisites are documented as missing, not installed.
 - The visual check used headless Chrome only; no Firefox/Safari or physical
   Android device was tested.
-- Task 1 controller review, any review fixes, and integration remain pending.
+- Task 1 controller acceptance and integration remain pending after this review
+  fix.
+
+## Review fix (2026-12-08)
+
+Controller review of `61119ce..3e0fc1a` requested a documentation correction,
+fixed in the review-fix commit identified in the Orca completion message:
+
+- The Node.js row in the `docs/poc/toolchain.md` selected-versions table
+  contained raw `||` inside inline code, which GFM treated as extra table
+  columns. The Vite 8 Node requirement is now in prose below the table, and the
+  table was verified to have exactly three columns per row (17 table lines
+  checked, 0 malformed).
+- The final formatting-exclusions paragraph now distinguishes generated and
+  local-toolchain folders (ignored by Git and not committed) from
+  `pnpm-lock.yaml` (committed, and excluded from Prettier formatting only).
+
+`pnpm check` passed on the final files: formatting, linting, strict type
+checking, 3/3 tests, and the production Web build.
