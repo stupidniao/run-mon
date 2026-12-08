@@ -10,9 +10,9 @@
 
 **Spec:** [V1 GPX replay design](../specs/2026-12-07-v1-replay-design.md), with [technical decisions](../../TECH_DECISION.md) and [technical review](../../reviews/2026-12-08-tech-decision-review.md).
 
-**Status:** Task 1 implementation is complete in its task branch: the Web shell exists and local checks were observed with pinned Node 24.23.0 and pnpm 11.9.0. Controller review of Task 1 is pending; completion still requires that review and integration. Tasks 2–7 and their detailed design defaults remain draft, unstarted, and not authorized by this pilot. The user confirmed replay first and backup/restore afterward. No Android/map/storage/replay PoC has been run. See [pilot record](../../execution/task-1-pilot.md) and [Task 1 report](../../execution/task-1-report.md).
+**Status:** Task 1 implementation and controller review are complete, including the requested documentation fix; the Web shell is integrated into the local `integration/task-1-web-foundation` branch. Check evidence is recorded with pinned Node 24.23.0 and pnpm 11.9.0 in the [pilot record](../../execution/task-1-pilot.md) and [Task 1 report](../../execution/task-1-report.md). Tasks 2–7 and their detailed design defaults remain draft, unstarted, and not authorized by this pilot. The user confirmed replay first and backup/restore afterward. No Android/map/storage/replay PoC or GitHub CI run has been performed.
 
-**Pilot progress:** The original Task 1 worker is being resumed after its stale API-key model selection was changed to the existing DeepSeek account model. Implementation/review evidence remains pending; no Task 1 steps are marked complete.
+**Pilot progress:** DeepSeek completed Task 1 and one review correction in the original worktree. The controller accepted the result and integrated the commits locally; the pilot record separates final integration checks from the worker's earlier checks. No later task has started.
 
 ## Global Constraints
 

@@ -3,7 +3,9 @@
 Date: 2026-12-08. Worker: DeepSeek Harness via Orca. Task: `task_abf33c89a2bf`.
 Branch: `stupidniao/runmon-task-1`. Baseline: `61119ce`.
 
-## Status
+## Status at worker handoff
+
+This report preserves the worker's pre-acceptance evidence. The current controller verdict and integration state are in [Task 1 controller review](../reviews/2026-12-08-task-1-review.md) and the [pilot record](task-1-pilot.md).
 
 Task 1 implementation is complete on the task branch and all local quality checks
 were observed green. Controller review of `61119ce..3e0fc1a` requested one

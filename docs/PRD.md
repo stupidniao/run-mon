@@ -13,7 +13,7 @@
 
 当前 V1 范围为 **GPX Replay**：单文件手动导入、本地活动管理、地图动画回放。详细设计见 [V1 replay design](superpowers/specs/2026-12-07-v1-replay-design.md)，仍为待审阅草案。2026-12-08 已确认先交付回放，备份/恢复随后补充。本文中的探索与 RPG 内容保留为后续产品愿景。
 
-执行状态：2026-12-08 授权先通过 Orca/DeepSeek 执行 Task 1 Web 工程初始化试运行，由主控 session review；后续任务未启动。进展见 [Task 1 pilot](execution/task-1-pilot.md)。
+执行状态：2026-12-08 已通过 Orca/DeepSeek 实现 Task 1 Web 工程初始化，并完成主控 review 与本地集成；集成检查证据见 [Task 1 pilot](execution/task-1-pilot.md)。后续任务未启动，Web 外壳不代表 V1 回放功能已经实现。
 
 ## 1. Product Vision · 产品愿景
 

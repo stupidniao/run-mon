@@ -8,11 +8,12 @@ Date: 2026-12-08. Reviewer: the controller session, as requested by the user.
 - Base: `61119ceadab318263123e7518368fb749a41f1b2`.
 - Implementation: `e4d7ac9`.
 - Implementation report: `3e0fc1a`.
+- Review fix: `22d72bb`.
 - Assignment: `docs/tasks/task-01-web-foundation.md`.
 
 ## Findings
 
-1. **P2 — Repair the Node requirement table in `docs/poc/toolchain.md`.** The Node row contains raw `||` inside an inline-code cell. GitHub-flavored Markdown interprets the pipes as cell separators even inside backticks, leaving extra columns and splitting the stated Vite version requirement. Escape the pipes or move the requirement into prose, and confirm the table has the intended three columns. In the formatting-exclusions paragraph, also distinguish generated folders (not committed) from `pnpm-lock.yaml` (committed but not formatted).
+1. **P2 — Node requirement table and exclusions wording, resolved in `22d72bb`.** The original Node row contained raw `||` inside an inline-code cell, which GFM split into extra columns. The worker moved the Vite requirement to prose and verified the selected-version table's three-column structure. It also clarified that generated folders are uncommitted while `pnpm-lock.yaml` is committed and excluded only from formatting. The controller reviewed the fix diff and found the correction complete.
 
 ## Scope and quality assessment
 
@@ -22,9 +23,11 @@ The worker supplied expected missing-App RED output, 3/3 passing UI tests, a suc
 
 ## Verdict and next step
 
-- Specification compliance: acceptable for Task 1, subject to fixing the documentation finding.
-- Task quality: pending the small documentation fix and its final evidence.
-- Integration: not yet accepted.
+- Specification compliance: accepted for Task 1.
+- Task quality: accepted after the documentation fix; no open findings.
+- Integration: accepted for the local integration branch; final integrated-tree checks are recorded in the pilot ledger.
 - Tasks 2–7: not started or authorized by this review.
 
-The correction is assigned to the original DeepSeek worker. After its return, review the fix diff and reconcile the controller's recovery/progress notes with the implementation docs during integration. Run the final quality gate on the integrated tree; do not treat an earlier worker snapshot as proof of that new revision.
+The original DeepSeek worker completed the correction in the same worktree. The controller cherry-picked implementation, report, and correction as `295e07d`, `9e58d46`, and `2822dcb` onto `integration/task-1-web-foundation`, preserving its orchestration/review history. Application and configuration files match the reviewed worker revision; integration reconciliation is limited to documentation. No push, default-branch merge, publication, worktree deletion, or later task is part of this acceptance.
+
+Final integration verification passed: frozen installation and `pnpm check` exited 0 with 3/3 tests and a successful production build; local Markdown links/fences and the repaired table structure passed inspection. The controller accepts Task 1 as complete. GitHub CI and Android/device verification remain outside this task's observed evidence.

@@ -14,7 +14,7 @@
 
 当前 V1 为 **GPX Replay**，详见 [V1 replay design](superpowers/specs/2026-12-07-v1-replay-design.md)（草案，待审阅）。本文件同时保留后续探索及 RPG 架构方向。2026-12-08 用户确认备份/恢复在首次回放发布之后；未完成的 PoC 不能视为技术选型已验证。
 
-执行状态：先以 Orca 受监督的 DeepSeek worker 执行 Task 1 Web 基础工程，主控负责分发、review 与整合；仅授权该任务试运行，不扩大到后续功能或真机 PoC。详见 [Task 1 pilot](execution/task-1-pilot.md)。
+执行状态：Orca 受监督的 DeepSeek worker 已实现 Task 1 Web 基础工程，主控已完成 review 与本地集成；集成检查证据见 [Task 1 pilot](execution/task-1-pilot.md)。仅完成该任务试运行，不扩大到后续功能、GitHub CI 运行或真机 PoC。
 
 ## 1. Technical Objectives · 技术目标
 
