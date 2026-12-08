@@ -3,7 +3,7 @@
 - Created: 2026-12-07
 - Updated: 2026-12-08
 - Status: Draft, awaiting approval; Task 1 Web shell delivered to main through PR #2
-- Execution note (2026-12-08): 用户授权仅先执行 Task 1 工程初始化，采用本 session 主控与 review、DeepSeek 实现的 Orca 流程。Task 1 已实现 Web 外壳、通过主控 review 与 GitHub Web CI，并经 PR #2 Squash merge 到 `main`；检查及 merge SHA 以 [pilot record](../../execution/task-1-pilot.md) 为准。Tasks 2–7 未开始，Android/map/storage/replay PoC 尚未运行。后续回放细节仍待审阅，不将本次试运行视为完整 V1 批准。
+- Execution note (2026-12-08): Task 1 已通过主控 review 与 GitHub Web CI，经 PR #2 Squash merge 到 `main`；证据见 [pilot record](../../execution/task-1-pilot.md)。用户现已授权 Task 2：先生成 APK，暂时无手机，真机验收保持待完成；地图需要中国大陆和海外。该工程阶段允许在实际 Web/native CI 通过后 review/merge，但 MapLibre 实机 PoC 仍待验证。Tasks 3–7 未开始，后续回放细节仍待审阅，不视为完整 V1 批准。Task 2 进度见 [执行记录](../../execution/task-2-android-map.md)。
 - Scope: V1 = 手动导入 GPX + 本地活动列表 + 地图动画回放
 - Confirmed on 2026-12-08: 先交付回放，备份与恢复放到后续版本
 

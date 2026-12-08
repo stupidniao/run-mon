@@ -13,7 +13,9 @@
 
 当前 V1 范围为 **GPX Replay**：单文件手动导入、本地活动管理、地图动画回放。详细设计见 [V1 replay design](superpowers/specs/2026-12-07-v1-replay-design.md)，仍为待审阅草案。2026-12-08 已确认先交付回放，备份/恢复随后补充。本文中的探索与 RPG 内容保留为后续产品愿景。
 
-执行状态：2026-12-08 已通过 Orca/DeepSeek 实现 Task 1 Web 工程初始化，完成主控 review、GitHub Web CI 和 PR #2 到 `main` 的 Squash merge；证据见 [Task 1 pilot](execution/task-1-pilot.md)。后续任务未启动，Web 外壳不代表 V1 回放功能已经实现。
+Task 1 交付记录：2026-12-08 已通过 Orca/DeepSeek 实现 Web 工程初始化，完成主控 review、GitHub Web CI 和 PR #2 到 `main` 的 Squash merge；证据见 [Task 1 pilot](execution/task-1-pilot.md)。该 Web 外壳不代表 V1 回放功能已经实现。
+
+Task 2 随后获得授权：先交付 Android debug APK 和地图工程 PoC，地图兼顾中国大陆与海外；暂时没有手机，真机验收明确保持待完成。工程交付与完整设备选型验收分开记录，见 [Task 2 execution](execution/task-2-android-map.md)。Tasks 3–7 未授权。
 
 ## 1. Product Vision · 产品愿景
 

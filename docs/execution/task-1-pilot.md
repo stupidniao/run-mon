@@ -10,6 +10,8 @@ This file is the historical proof of that pilot. The reusable steps and new-sess
 
 The PR rule applies to this Task 1 closeout as well. Its original local-only pilot is historical evidence, not an exemption from the requested PR delivery. Track remote progress below; local acceptance alone does not establish final PR delivery.
 
+Task 1 is closed. The user subsequently started Task 2 with APK-first delivery and deferred phone acceptance; current work is tracked separately in [Task 2 execution](task-2-android-map.md). Statements below about unstarted later tasks describe the Task 1 delivery checkpoint.
+
 ## State
 
 - Controller/integration branch: `integration/task-1-web-foundation`, continued through `orchestrate/task-1-pilot`, `orchestrate/task-1-pilot-resume`, and `review/task-1-web-foundation`.

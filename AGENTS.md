@@ -6,7 +6,7 @@
 
 ## Project context and documentation
 
-RunMon is an Android-first, local-first running application. The repository contains product and technical design documents plus the Task 1 Web workspace: a pnpm monorepo whose `apps/client` package (`@runmon/client`) is a minimal React and Vite shell with strict TypeScript, ESLint, Prettier, Vitest, and React Testing Library checks. Android packaging, maps, storage, replay, and device PoCs are not implemented. Tasks 2–7 remain unstarted and V1's detailed design remains draft.
+RunMon is an Android-first, local-first running application. The delivered Task 1 is a pnpm monorepo with a minimal React/Vite Web shell, strict TypeScript, ESLint, Prettier, Vitest, and React Testing Library. Task 2 Android packaging/map engineering is now authorized and being dispatched; it is not implemented or verified yet. The user chose APK generation first, with no phone currently available and all physical-device acceptance kept pending; map usage must cover mainland China and overseas. Tasks 3–7 remain unstarted and V1's remaining design details remain draft.
 
 ## Orca execution workflow
 
@@ -20,7 +20,7 @@ RunMon is an Android-first, local-first running application. The repository cont
 - Keep controller review and acceptance in the versioned execution/review records. Orca `task-update --note` is worker-only; the controller must not use it to annotate settled worker tasks.
 - Standing PR policy, confirmed by the user on 2026-12-08: after the controller accepts the latest PR head, all task-required validation and required CI checks pass, conflicts are resolved, and repository branch/review rules are satisfied, the controller is authorized to squash merge the PR into `main` without asking again. Verify and bind the merge to the reviewed head SHA; any new commit requires renewed review/check evidence. Never bypass protection, required reviews, or failed/pending checks with admin privileges. Record PR URL, accepted head SHA, checks, and merge commit in the execution/review records.
 - PR delivery is complete only after the controller observes the remote PR as merged and records its merge commit. Local integration, worker completion, a created PR, or queued auto-merge alone must not be reported as final delivery.
-- Task 1 is delivered: the DeepSeek worker created PR #2 and the controller reviewed its latest head, verified GitHub CI and repository rules, and squash merged it into `main` as `73ecf37459c4754c2cd48ea65d39fe16c7acdcc5` on 2026-12-08. Evidence is in `docs/execution/task-1-pilot.md`. Tasks 2–7 remain unstarted and their design details remain draft. The policy does not authorize additional task scope, release publication, or deployment.
+- Task 1 is delivered through PR #2 and record sync PR #3. Task 2 engineering delivery is authorized through the same worker-PR/controller-merge flow; the user explicitly deferred physical-device acceptance while requesting an APK first. Engineering merge does not complete the device PoC or accept MapLibre. Tasks 3–7, release publication, and deployment remain unassigned. Current state belongs in `docs/execution/task-2-android-map.md`.
 
 - `README.md`: project entry point and documentation index.
 - `docs/ORCA_WORKFLOW.md`: reusable Orca/DeepSeek procedure, task artifacts, resume instructions, and verified pilot lessons.
@@ -35,5 +35,7 @@ RunMon is an Android-first, local-first running application. The repository cont
 - `docs/execution/task-1-report.md`: worker implementation report for Task 1.
 - `docs/poc/toolchain.md`: selected Node/pnpm/tool versions, documentation links, and missing Android/Java prerequisites.
 - `docs/reviews/2026-12-08-task-1-review.md`: controller review, correction, acceptance, and integration evidence.
+- `docs/tasks/task-02-android-map.md`: self-contained Task 2 scope, APK-first acceptance, and deferred device/region gates.
+- `docs/execution/task-2-android-map.md`: controller-owned Task 2 progress, PR/CI/APK, review, and pending manual evidence.
 
 When implementation plans are added, keep them consistent with the approved design. If documents conflict, reconcile the conflict explicitly rather than silently treating one document as approval of a different scope.
