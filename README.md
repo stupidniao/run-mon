@@ -2,7 +2,33 @@
 
 Android-first, local-first running exploration project. The first release focuses on importing GPX files and replaying runs on a map. Exploration and game systems follow later.
 
-V1's detailed design remains draft. Task 1 (Web workspace initialization) is authorized as an Orca/DeepSeek pilot; application code has not been initialized yet. Backup and restore are scheduled after the first replay release. The controller session dispatches and reviews; DeepSeek implements in an isolated task worktree.
+## Current state
+
+The repository now contains the Task 1 Web workspace: a pnpm/TypeScript monorepo with a minimal React + Vite shell in `apps/client` (package `@runmon/client`). The shell shows the `RunMon` heading, an empty activity library, and a disabled `Import GPX` entry that points to work arriving in a later task. `pnpm check` runs formatting, linting, strict type checking, unit tests, and the production Web build.
+
+Checks were observed locally on 2026-12-08 with pinned Node `24.23.0` and pnpm `11.9.0`; see [toolchain and Android prerequisites](docs/poc/toolchain.md). Task 1 is awaiting controller review. Tasks 2–7 are unstarted, and Android packaging, map, storage, replay, and device PoCs have not been run. V1's detailed design remains draft; this Web shell is not the V1 app. Backup and restore are scheduled after the first replay release. The controller session dispatches and reviews; DeepSeek implements in an isolated task worktree.
+
+## Getting started
+
+Prerequisites:
+
+- Node.js `24.23.0` (pinned in `.node-version`)
+- pnpm `11.9.0` (pinned in `packageManager`)
+
+```sh
+pnpm install
+pnpm dev
+```
+
+## Root commands
+
+- `pnpm dev` — start the Vite development server for the client.
+- `pnpm lint` — run ESLint over the workspace.
+- `pnpm typecheck` — run strict TypeScript checking for each workspace package.
+- `pnpm test` — run unit tests for each workspace package.
+- `pnpm build` — build the production Web client.
+- `pnpm format:check` — check formatting with Prettier.
+- `pnpm check` — run formatting, linting, type checking, unit tests, and the Web build in order; any failure fails the command.
 
 The pilot worker is being resumed after correcting its DeepSeek model route to the existing account login. Implementation and review remain pending; see the execution record for observed progress.
 
@@ -15,3 +41,5 @@ The pilot worker is being resumed after correcting its DeepSeek model route to t
 - [Draft V1 initialization and execution plan](docs/superpowers/plans/2026-12-08-runmon-v1-initialization.md)
 - [Technical decision review](docs/reviews/2026-12-08-tech-decision-review.md)
 - [Task 1 pilot status](docs/execution/task-1-pilot.md)
+- [Task 1 implementation report](docs/execution/task-1-report.md)
+- [Toolchain and Android prerequisites](docs/poc/toolchain.md)

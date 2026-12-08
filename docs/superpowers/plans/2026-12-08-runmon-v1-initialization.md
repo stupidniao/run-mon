@@ -10,7 +10,7 @@
 
 **Spec:** [V1 GPX replay design](../specs/2026-12-07-v1-replay-design.md), with [technical decisions](../../TECH_DECISION.md) and [technical review](../../reviews/2026-12-08-tech-decision-review.md).
 
-**Status:** Task 1 is authorized on 2026-12-08 as an Orca/DeepSeek execution pilot. The controller dispatches and reviews; DeepSeek implements and fixes. Tasks 2–7 and their detailed design defaults remain draft and are not authorized by this pilot. The user confirmed replay first and backup/restore afterward. Authorization to run Task 1 does not establish passed checks or PoCs. See [pilot record](../../execution/task-1-pilot.md).
+**Status:** Task 1 implementation is complete in its task branch: the Web shell exists and local checks were observed with pinned Node 24.23.0 and pnpm 11.9.0. Controller review of Task 1 is pending; completion still requires that review and integration. Tasks 2–7 and their detailed design defaults remain draft, unstarted, and not authorized by this pilot. The user confirmed replay first and backup/restore afterward. No Android/map/storage/replay PoC has been run. See [pilot record](../../execution/task-1-pilot.md) and [Task 1 report](../../execution/task-1-report.md).
 
 **Pilot progress:** The original Task 1 worker is being resumed after its stale API-key model selection was changed to the existing DeepSeek account model. Implementation/review evidence remains pending; no Task 1 steps are marked complete.
 
@@ -40,20 +40,20 @@
 
 Tasks 1–2 establish the toolchain and expose Android map risk early. Tasks 3–4 establish the GPX/storage foundation. Tasks 5–7 complete and verify the replay release. Commit after each task's checks pass; keep physical-device gates visibly pending until observed.
 
-| Location | Responsibility |
-|---|---|
-| Root configs and `.github/workflows/ci.yml` | Reproducible workspace, type/lint/test/build checks |
-| `apps/client/src/features/activities/` | List, import orchestration, delete UI |
-| `apps/client/src/features/replay/` | Playback clock, controls, lifecycle integration |
-| `apps/client/src/platform/` | File selection, hashing, repository selection, native lifecycle |
-| `apps/client/src/map/` | MapLibre ownership, style/provider configuration, bounded trail updates |
-| `apps/client/src/workers/` | Parsing/preparation worker and request transport |
-| `packages/core/src/` | Data contracts and repository port |
-| `packages/activity-engine/src/` | GPX decoding, parsing, validation |
-| `packages/geo-engine/src/` | Concrete segment/distance/timeline sampling logic |
-| `packages/storage/src/` | Dexie/SQLite adapters, migrations, shared contract suite |
-| `fixtures/gpx/`, `scripts/generate-fixtures.ts` | Small synthetic cases and deterministic larger scenarios |
-| `docs/poc/` | Toolchain, platform, provider, persistence, and performance evidence |
+| Location                                        | Responsibility                                                          |
+| ----------------------------------------------- | ----------------------------------------------------------------------- |
+| Root configs and `.github/workflows/ci.yml`     | Reproducible workspace, type/lint/test/build checks                     |
+| `apps/client/src/features/activities/`          | List, import orchestration, delete UI                                   |
+| `apps/client/src/features/replay/`              | Playback clock, controls, lifecycle integration                         |
+| `apps/client/src/platform/`                     | File selection, hashing, repository selection, native lifecycle         |
+| `apps/client/src/map/`                          | MapLibre ownership, style/provider configuration, bounded trail updates |
+| `apps/client/src/workers/`                      | Parsing/preparation worker and request transport                        |
+| `packages/core/src/`                            | Data contracts and repository port                                      |
+| `packages/activity-engine/src/`                 | GPX decoding, parsing, validation                                       |
+| `packages/geo-engine/src/`                      | Concrete segment/distance/timeline sampling logic                       |
+| `packages/storage/src/`                         | Dexie/SQLite adapters, migrations, shared contract suite                |
+| `fixtures/gpx/`, `scripts/generate-fixtures.ts` | Small synthetic cases and deterministic larger scenarios                |
+| `docs/poc/`                                     | Toolchain, platform, provider, persistence, and performance evidence    |
 
 Add package manifests, exports, and strict TypeScript configuration when each package first gains working code. Use `workspace:*` dependencies; do not create integrations/game/content packages.
 
@@ -63,11 +63,11 @@ Add package manifests, exports, and strict TypeScript configuration when each pa
 
 **Interfaces:** Produce package `@runmon/client`; root commands `pnpm dev`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`, `pnpm format:check`, `pnpm check`. `check` runs format/lint/typecheck/unit tests/Web build sequentially and fails on any failed check. Add E2E/native checks when their tasks land.
 
-- [ ] **Step 1:** Inspect Node/pnpm/Java/Android SDK and upstream version requirements; select stable compatible versions, pin Node/pnpm, and record the choice and Android prerequisites in `toolchain.md`. Do not install the full future dependency list.
-- [ ] **Step 2:** Create the workspace and test runner; write `App.test.tsx` asserting the visible heading `RunMon`, empty-library text, and an `Import GPX` button. Run `pnpm --filter @runmon/client exec vitest run src/App.test.tsx`; confirm assertion/import failure before implementing `App`.
-- [ ] **Step 3:** Implement the minimal React shell; add strict TS, ESLint, formatting, pnpm workspace scripts, and CI using `pnpm install --frozen-lockfile`. Configure pure-package import restrictions when packages appear. Do not add styling/state libraries without a consumer.
-- [ ] **Step 4:** Run `pnpm check` and `pnpm dev`; expect all automated checks green and a visible working shell. Verify a clean checkout can install using the committed lockfile.
-- [ ] **Step 5:** Update setup docs and repository context from “no code” to the actual scaffold state; commit as `chore: initialize RunMon web workspace`.
+- [x] **Step 1:** Inspect Node/pnpm/Java/Android SDK and upstream version requirements; select stable compatible versions, pin Node/pnpm, and record the choice and Android prerequisites in `toolchain.md`. Do not install the full future dependency list.
+- [x] **Step 2:** Create the workspace and test runner; write `App.test.tsx` asserting the visible heading `RunMon`, empty-library text, and an `Import GPX` button. Run `pnpm --filter @runmon/client exec vitest run src/App.test.tsx`; confirm assertion/import failure before implementing `App`.
+- [x] **Step 3:** Implement the minimal React shell; add strict TS, ESLint, formatting, pnpm workspace scripts, and CI using `pnpm install --frozen-lockfile`. Configure pure-package import restrictions when packages appear. Do not add styling/state libraries without a consumer.
+- [x] **Step 4:** Run `pnpm check` and `pnpm dev`; expect all automated checks green and a visible working shell. Verify a clean checkout can install using the committed lockfile.
+- [x] **Step 5:** Update setup docs and repository context from “no code” to the actual scaffold state; commit as `chore: initialize RunMon web workspace`.
 
 ### Task 2: Packaged Android and early map PoC
 

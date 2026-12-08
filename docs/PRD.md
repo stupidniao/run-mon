@@ -1,15 +1,15 @@
 # RunMon — Product Requirements Document
 
-| Metadata | Value |
-|---|---|
-| Product | RunMon |
-| Version | 0.2 |
-| Status | Draft |
-| Date | 2026-12-08 |
-| Category | Running / Exploration / RPG |
-| Initial platform | Android |
-| Future platforms | Android / Web / iOS |
-| Distribution | Personal use → Open Source |
+| Metadata         | Value                       |
+| ---------------- | --------------------------- |
+| Product          | RunMon                      |
+| Version          | 0.2                         |
+| Status           | Draft                       |
+| Date             | 2026-12-08                  |
+| Category         | Running / Exploration / RPG |
+| Initial platform | Android                     |
+| Future platforms | Android / Web / iOS         |
+| Distribution     | Personal use → Open Source  |
 
 当前 V1 范围为 **GPX Replay**：单文件手动导入、本地活动管理、地图动画回放。详细设计见 [V1 replay design](superpowers/specs/2026-12-07-v1-replay-design.md)，仍为待审阅草案。2026-12-08 已确认先交付回放，备份/恢复随后补充。本文中的探索与 RPG 内容保留为后续产品愿景。
 
@@ -53,16 +53,16 @@ RunMon 是一款基于真实跑步活动的地理探索 RPG，而非新的跑步
 
 ## 6. Product Principles · 产品原则
 
-| Principle | Definition |
-|---|---|
-| Real World First | 真实地理环境和运动是游戏世界的基础。 |
-| Run First | 正常跑步优先，不要求跑中频繁操作手机。 |
+| Principle                    | Definition                                               |
+| ---------------------------- | -------------------------------------------------------- |
+| Real World First             | 真实地理环境和运动是游戏世界的基础。                     |
+| Run First                    | 正常跑步优先，不要求跑中频繁操作手机。                   |
 | Exploration over Performance | 奖励探索和个人训练目标完成情况，而非绝对配速或无限跑量。 |
-| Every Run Matters | 不同训练类型及休息日都有价值。 |
-| Long-term Value | 地图、精灵、伙伴及冒险档案持续积累。 |
-| Surprise & Progress | 随机遭遇提供惊喜，地图和任务提供确定性成长。 |
-| Personal First | 先满足个人使用，再考虑社区化与规模化。 |
-| Open & Extensible | 核心引擎、内容、数据源和客户端解耦。 |
+| Every Run Matters            | 不同训练类型及休息日都有价值。                           |
+| Long-term Value              | 地图、精灵、伙伴及冒险档案持续积累。                     |
+| Surprise & Progress          | 随机遭遇提供惊喜，地图和任务提供确定性成长。             |
+| Personal First               | 先满足个人使用，再考虑社区化与规模化。                   |
+| Open & Extensible            | 核心引擎、内容、数据源和客户端解耦。                     |
 
 ## 7. Core Experience · 核心体验
 
@@ -84,16 +84,16 @@ RunMon 是一款基于真实跑步活动的地理探索 RPG，而非新的跑步
 
 ### 7.4 Running Adventure · 跑步冒险
 
-| Run Type | Adventure Mode | Core Experience |
-|---|---|---|
-| Easy Run | 日常巡游 | 野外遭遇、伙伴陪伴、孵蛋 |
-| Tempo Run | 疾风追逐 | 追踪精灵、稳定强度挑战 |
-| LSD | 长途远征 | 多阶段事件、遗迹、传说线索 |
-| Interval | 道馆挑战 | 分回合试炼、道馆徽章 |
-| Recovery Run | 伙伴疗愈 | 亲密度、伙伴故事 |
-| Hill Run | 山地试炼 | 地形探索、化石、岩石系精灵 |
-| Race | 联盟大会 | 完赛纪念、荣誉、赛事剧情 |
-| Rest Day | 营地休整 | 伙伴互动、休息剧情 |
+| Run Type     | Adventure Mode | Core Experience            |
+| ------------ | -------------- | -------------------------- |
+| Easy Run     | 日常巡游       | 野外遭遇、伙伴陪伴、孵蛋   |
+| Tempo Run    | 疾风追逐       | 追踪精灵、稳定强度挑战     |
+| LSD          | 长途远征       | 多阶段事件、遗迹、传说线索 |
+| Interval     | 道馆挑战       | 分回合试炼、道馆徽章       |
+| Recovery Run | 伙伴疗愈       | 亲密度、伙伴故事           |
+| Hill Run     | 山地试炼       | 地形探索、化石、岩石系精灵 |
+| Race         | 联盟大会       | 完赛纪念、荣誉、赛事剧情   |
+| Rest Day     | 营地休整       | 伙伴互动、休息剧情         |
 
 不同跑步类型提供差异化奖励，不简单按强度设置奖励等级。按个人训练目标衡量挑战，避免为了游戏打乱正常训练。
 
@@ -146,6 +146,7 @@ V1：选择 GPX → 校验并保存 → 打开活动 → 播放/暂停/拖动轨
 目标：建立独立可用的个人跑步探索地图。Android 优先，兼容桌面浏览器开发环境。
 
 功能：
+
 - GPX 批量导入、活动管理、GPS 解析及展示、全球地图。
 - H3 网格、地图迷雾、新增及累计探索区域。
 - 国家及城市识别、城市列表、跑步详情及基础统计。
@@ -201,12 +202,12 @@ V1：选择 GPX → 校验并保存 → 打开活动 → 播放/暂停/拖动轨
 
 ## 10. MVP Breakdown · 第一版拆分
 
-| Version | Scope | Core Question |
-|---|---|---|
-| V0.1 Foundation and PoCs | Web/Android 可运行基础、地图/文件选择/存储真机验证 | 技术路线能在自己的手机上跑通吗？ |
-| V0.2 Local GPX Library | GPX 单文件导入、列表、原文件保留、同文件去重、删除 | 活动能可靠保存在本地吗？ |
-| V0.3 Replay | 移动标记、增长轨迹、30 秒默认回放、播放/暂停/拖动 | 能看着自己跑过一遍吗？ |
-| V1.0 GPX Replay | 真机性能、生命周期、异常处理、升级迁移、Web 兼容与文档 | 是否能独立使用并稳定回放？ |
+| Version                  | Scope                                                  | Core Question                    |
+| ------------------------ | ------------------------------------------------------ | -------------------------------- |
+| V0.1 Foundation and PoCs | Web/Android 可运行基础、地图/文件选择/存储真机验证     | 技术路线能在自己的手机上跑通吗？ |
+| V0.2 Local GPX Library   | GPX 单文件导入、列表、原文件保留、同文件去重、删除     | 活动能可靠保存在本地吗？         |
+| V0.3 Replay              | 移动标记、增长轨迹、30 秒默认回放、播放/暂停/拖动      | 能看着自己跑过一遍吗？           |
+| V1.0 GPX Replay          | 真机性能、生命周期、异常处理、升级迁移、Web 兼容与文档 | 是否能独立使用并稳定回放？       |
 
 以上为建设顺序，不要求每个中间版本对外发布；备份/恢复、Fog Explorer 和 City Collector 均在 V1 之后。
 
@@ -232,12 +233,12 @@ V1 质量指标：导入成功率、同文件去重一致性、回放控制正�
 
 ## 13. Platform Strategy · 平台策略
 
-| Priority | Platform | Role |
-|---|---|---|
-| P0 | Android | 个人真机安装、调试、长期使用 |
-| P1 | Web | 大屏地图、批量导入、数据管理、开发调试 |
-| P2 | iOS | 核心体验稳定后复用 UI 及核心逻辑 |
-| P3 | Other | 按需考虑 PWA、桌面、微信小程序等 |
+| Priority | Platform | Role                                   |
+| -------- | -------- | -------------------------------------- |
+| P0       | Android  | 个人真机安装、调试、长期使用           |
+| P1       | Web      | 大屏地图、批量导入、数据管理、开发调试 |
+| P2       | iOS      | 核心体验稳定后复用 UI 及核心逻辑       |
+| P3       | Other    | 按需考虑 PWA、桌面、微信小程序等       |
 
 ## 14. Open Source Strategy · 开源策略
 
@@ -245,17 +246,17 @@ V1 质量指标：导入成功率、同文件去重一致性、回放控制正�
 
 ## 15. Product Risks · 产品风险
 
-| Risk | Mitigation |
-|---|---|
-| 范围过大 | 地图优先，逐步游戏化 |
-| 数据同步受限制 | GPX/FIT 文件导入兜底 |
-| 地图国内外兼容 | 验证地图源及坐标 |
-| 道路计算复杂 | 先网格，后道路匹配 |
-| 奖励干扰训练 | 不同训练类型差异化奖励 |
-| 随机奖励缺乏长期动力 | 保底、确定性任务与伙伴成长 |
-| IP 版权 | 内容包解耦，公开发布须有授权 |
-| 数据丢失 | V1 本地持久化与升级迁移验证；备份恢复在首次回放发布后补充 |
-| 多端成本 | 共享核心和平台适配层 |
+| Risk                 | Mitigation                                                |
+| -------------------- | --------------------------------------------------------- |
+| 范围过大             | 地图优先，逐步游戏化                                      |
+| 数据同步受限制       | GPX/FIT 文件导入兜底                                      |
+| 地图国内外兼容       | 验证地图源及坐标                                          |
+| 道路计算复杂         | 先网格，后道路匹配                                        |
+| 奖励干扰训练         | 不同训练类型差异化奖励                                    |
+| 随机奖励缺乏长期动力 | 保底、确定性任务与伙伴成长                                |
+| IP 版权              | 内容包解耦，公开发布须有授权                              |
+| 数据丢失             | V1 本地持久化与升级迁移验证；备份恢复在首次回放发布后补充 |
+| 多端成本             | 共享核心和平台适配层                                      |
 
 ## 16. Definition of Product Success
 

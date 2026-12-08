@@ -6,7 +6,7 @@
 
 ## Project context and documentation
 
-RunMon is an Android-first, local-first running application. The repository currently contains product and technical design documents; application code has not been initialized.
+RunMon is an Android-first, local-first running application. The repository contains product and technical design documents plus the Task 1 Web workspace: a pnpm monorepo whose `apps/client` package (`@runmon/client`) is a minimal React and Vite shell with strict TypeScript, ESLint, Prettier, Vitest, and React Testing Library checks. Android packaging, maps, storage, replay, and device PoCs are not implemented. Tasks 2–7 remain unstarted and V1's detailed design remains draft.
 
 ## Orca execution workflow
 
@@ -15,7 +15,7 @@ RunMon is an Android-first, local-first running application. The repository curr
 - Start each implementation task in an Orca-managed child worktree on a new task branch based on the committed project baseline. Do not push, publish, merge into the default branch, or start later tasks unless included in the authorized scope.
 - Workers must not delegate to additional agents or review their own work as the controller. Send questions and completion reports through Orca's dispatch context. Return branch, commit IDs, checks with outcomes, limitations, and the report path.
 - A worker completion report starts controller review; it is not review acceptance. Fixes return to the assigned DeepSeek worker. Integrate only after review passes.
-- Current authorization: run Task 1 as a pilot of the complete dispatch, implementation, review, and integration loop. Tasks 2–7 remain unstarted; their design details remain draft.
+- Current authorization: Task 1 (runnable Web workspace and quality checks) is implemented in its task branch and awaiting controller review; this does not accept the task or authorize integration. Tasks 2–7 remain unstarted and their design details remain draft.
 
 - `README.md`: project entry point and documentation index.
 - `docs/PRD.md`: product vision, release scope, and roadmap.
@@ -25,5 +25,7 @@ RunMon is an Android-first, local-first running application. The repository curr
 - `docs/reviews/2026-12-08-tech-decision-review.md`: technical review and its disposition in the V1 design.
 - `docs/tasks/task-01-web-foundation.md`: self-contained DeepSeek Task 1 brief.
 - `docs/execution/task-1-pilot.md`: controller-owned pilot status and review record.
+- `docs/execution/task-1-report.md`: worker implementation report for Task 1.
+- `docs/poc/toolchain.md`: selected Node/pnpm/tool versions, documentation links, and missing Android/Java prerequisites.
 
 When implementation plans are added, keep them consistent with the approved design. If documents conflict, reconcile the conflict explicitly rather than silently treating one document as approval of a different scope.
