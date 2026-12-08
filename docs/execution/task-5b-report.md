@@ -4,7 +4,7 @@
 - Worker: DeepSeek implementation worker
 - Date: 2026-12-08
 - Branch: `stupidniao/runmon-task-5b-geometry`
-- Dispatch baseline: `a1ed284` (controller dispatch state) merged with the prerequisite Task 3 delivery `4d4e6e5` (`feat: portable GPX parsing and continuous-track validation (#6)`)
+- Dispatch baseline: `a1ed284` (controller dispatch state) merged with the prerequisite Task 3 delivery `4d4e6e5` (`feat: portable GPX parsing and continuous-track validation (#6)`) and the later Task 2 delivery `ad30dbc` (`Task 2: Android packaging and early map PoC (#4)`)
 - Status: implementation and local checks complete; PR/CI/review and Task 6 integration pending
 
 ## Scope delivered
@@ -120,14 +120,14 @@ Earth radius is the mean `6371008.8` m and distance uses the haversine formula w
 
 The replay tests were written before `replay.ts` existed and run against the missing module:
 
-| Step                  | Command                                      | Result                                                         |
-| --------------------- | -------------------------------------------- | -------------------------------------------------------------- |
-| RED                   | `pnpm --filter @runmon/geo-engine test`      | Failed to resolve `./replay`; 0 replay tests, 11 segment tests |
-| GREEN (initial)       | `pnpm --filter @runmon/geo-engine test`      | 43 tests passed (32 replay + 11 segment)                       |
-| GREEN (final)         | `pnpm --filter @runmon/geo-engine test`      | 48 tests passed (37 replay + 11 segment)                       |
-| Typecheck             | `pnpm --filter @runmon/geo-engine typecheck` | Passed                                                         |
-| Formatting (changed)  | `pnpm exec prettier --check <changed files>` | Passed                                                         |
-| Full repository check | `pnpm check`                                 | Passed: Prettier, ESLint, recursive typecheck, tests, build    |
+| Step                  | Command                                      | Result                                                                                         |
+| --------------------- | -------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| RED                   | `pnpm --filter @runmon/geo-engine test`      | Failed to resolve `./replay`; 0 replay tests, 11 segment tests                                 |
+| GREEN (initial)       | `pnpm --filter @runmon/geo-engine test`      | 43 tests passed (32 replay + 11 segment)                                                       |
+| GREEN (final)         | `pnpm --filter @runmon/geo-engine test`      | 48 tests passed (37 replay + 11 segment)                                                       |
+| Typecheck             | `pnpm --filter @runmon/geo-engine typecheck` | Passed                                                                                         |
+| Formatting (changed)  | `pnpm exec prettier --check <changed files>` | Passed                                                                                         |
+| Full repository check | `pnpm check`                                 | Passed: Prettier, ESLint, recursive typecheck, 82 client + 48 geo + 77 parser tests, Web build |
 
 All commands use Node `24.23.0` and pnpm `11.9.0` from `/tmp/runmon-toolchain`. The final full-check output is captured in the delivery handoff below.
 
@@ -158,6 +158,7 @@ All commands use Node `24.23.0` and pnpm `11.9.0` from `/tmp/runmon-toolchain`. 
 ## Delivery
 
 - Branch: `stupidniao/runmon-task-5b-geometry`
-- Prerequisite merge commit: `d304e75` (`Merge origin/main into task 5B branch`)
-- Implementation commit: recorded after commit
-- PR: recorded after creation
+- Prerequisite merge commits: `d304e75` (Task 3 delivery) and `90da2b3` (Task 2 delivery)
+- Implementation commit: `5427a8a` (`feat: add deterministic replay geometry and sampling`)
+- PR: <https://github.com/stupidniao/run-mon/pull/7>
+- Local final check on the merged tree: `pnpm check` passed with Prettier, ESLint, recursive typecheck, 82 client tests, 48 geo-engine tests, 77 parser tests, and the production Web build. Remote CI status is recorded on the PR after push.
