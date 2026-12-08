@@ -2,8 +2,8 @@
 
 - Created: 2026-12-07
 - Updated: 2026-12-08
-- Status: Staged engineering execution authorized for Tasks 2–7; technical/device acceptance pending; Task 1 delivered through PR #2
-- Execution note (2026-12-08): Task 1 已通过主控 review 与 GitHub Web CI，经 PR #2 Squash merge 到 `main`；证据见 [pilot record](../../execution/task-1-pilot.md)。用户已授权 Task 2：先生成 APK，暂时无手机，真机验收保持待完成；地图需要中国大陆和海外。随后授权 Tasks 3–7 按独立 DeepSeek worker 编排执行，以本设计及任务单作为实现默认值，前置 PR 经主控验收与合并后放行下游。GPX 与播放控制可与 Task 2 并行；工程阶段可在实际规定检查通过后 review/merge，MapLibre/存储实机 PoC 与完整 V1 验收仍待验证。进度和接口边界见 [并行编排记录](../../execution/v1-parallel-plan.md) 与 [Task 2 记录](../../execution/task-2-android-map.md)。
+- Status: Staged engineering execution authorized for Tasks 2–7; Task 2 engineering implemented; technical/device acceptance pending; Task 1 delivered through PR #2
+- Execution note (2026-12-08): Task 1 已通过主控 review 与 GitHub Web CI，经 PR #2 Squash merge 到 `main`；证据见 [pilot record](../../execution/task-1-pilot.md)。用户已授权 Task 2：先生成 APK，暂时无手机，真机验收保持待完成；地图需要中国大陆和海外。Task 2 工程实现已在该任务分支/PR 完成：Capacitor Android 工程、打包配置守卫、MapLibre `6.21.0` 合成路线预览（中国大陆/海外 WGS84 fixture）、内置纯色降级和 CI debug APK 构建；真机、WebView/GPU 及目标地区网络验收仍 pending，MapLibre 保持 Proposed。随后授权 Tasks 3–7 按独立 DeepSeek worker 编排执行，以本设计及任务单作为实现默认值，前置 PR 经主控验收与合并后放行下游；GPX 与播放控制可与 Task 2 并行。进度和接口边界见 [并行编排记录](../../execution/v1-parallel-plan.md)、[Task 2 记录](../../execution/task-2-android-map.md)、[Android/map PoC](../../poc/android-map.md) 与 [ADR-006](../../adr/ADR-006-map-rendering.md)。
 - Scope: V1 = 手动导入 GPX + 本地活动列表 + 地图动画回放
 - Confirmed on 2026-12-08: 先交付回放，备份与恢复放到后续版本
 
@@ -94,6 +94,7 @@ React + TypeScript + Capacitor 是候选主路线；Android 地图与存储 PoC 
 ## 7. Map and assets · 地图与素材
 
 - MapLibre GL JS 仍待 Android PoC 验证，记录确切版本和 WebGL 能力。构造失败或上下文丢失时给出可恢复状态，活动数据与列表仍可使用。
+- 工程阶段实现（2026-12-08）：候选 MapLibre GL JS `6.21.0` + 可配置矢量样式（默认 OpenFreeMap Liberty，无 key）、内置纯色降级、WebGL2/上下文错误重试、合成 WGS84 中国大陆/海外 fixture 已实现，并有自动化与本地 headless 浏览器证据；真机、WebView/GPU 与目标网络结果仍 pending。详见 [Android/map PoC](../../poc/android-map.md) 和 [ADR-006](../../adr/ADR-006-map-rendering.md)。
 - 扁平卡通配色使用与供应商 schema 匹配的矢量样式。不能把普通栅格 OSM 图片当作可逐要素重着色的矢量底图。
 - 地图供应商可配置；PoC 检查目标网络可达性、WGS84 轨迹对齐、Web/Capacitor origin 限制、请求数据范围及可见署名。不要提交服务器 Secret。
 - 地图请求可能暴露视野位置给供应商；不把 GPX 文件或完整轨迹上传给地图服务。
@@ -133,6 +134,8 @@ Android SQLite             Web IndexedDB / Dexie
 | 文件与存储   | Android 文件选择取消/导入；事务回滚、哈希去重；强制关闭/重启/覆盖升级后数据一致 | SQLite 插件或适配方式重新评估，不假定 Web 通过即 Android 通过               |
 | 回放负载     | 记录设备、Android/WebView、构建模式、样本点数、测量方法与结果                   | 先简化、限频和 Worker 优化，再判断架构是否不适合                            |
 
+Task 2 工程阶段只完成了地图 Web 行为、CI debug APK 编译与降级/错误路径；Android 基础与地图 gate 的真机、目标网络和坐标对齐证据仍 pending，不能因编译通过而标记通过。
+
 建议 V1 基线：单条 10,000 点合成轨迹，30 秒回放同时缩放/拖动；五次前后台切换无崩溃或重复动画；100 次重复导入仍只有一条记录。基线回放三次，每次帧间隔中位数不超过 33.4 ms、95 分位不超过 100 ms，进度条松手后 100 ms 内显示目标位置。计时仅覆盖应用在前台且动画已开始的区间。
 
 100,000 点是上限压力场景：必须可完成导入、保存和重新打开，或依据记录的失败结果修订上限；未完成验证前不能宣称支持该上限。1,000 条活动、300 万 GPS 点、数万 H3 网格是后续探索里程碑目标，不是 V1 回放验收。
@@ -150,9 +153,9 @@ Android SQLite             Web IndexedDB / Dexie
 
 ## 11. Remaining decisions · 留给 PoC 与实现者
 
-- 地图供应商、兼容的样式、确切 MapLibre 版本，依据真机/目标网络结果确定。
+- 地图供应商、兼容的样式最终选择仍依据真机/目标网络结果确定；Task 2 工程候选已锁定 MapLibre GL JS `6.21.0` 与 OpenFreeMap Liberty 默认样式，仍为 Proposed。
 - 维护状态及许可证适合项目的 SQLite 插件、数据库 schema 和迁移实现，依据事务/性能验证确定。
-- 相互兼容的稳定 Node/pnpm/Vite/React/Capacitor/测试工具版本，初始化时记录并锁定。Task 1 已记录 Node/pnpm/Vite/React/测试工具版本（见 [toolchain](../../poc/toolchain.md)）；Capacitor 候选版本仍待 Task 2 的 Android 验证。
+- 相互兼容的稳定 Node/pnpm/Vite/React/Capacitor/测试工具版本，初始化时记录并锁定。Task 1 已记录 Node/pnpm/Vite/React/测试工具版本（见 [toolchain](../../poc/toolchain.md)）；Task 2 选定 Capacitor `9.1.1`、MapLibre `6.21.0`、Gradle `9.8.2`、AGP `9.4.1` 与 CI JDK 21/SDK 37，仍待真机与原生构建结果复核。
 - Android 文件选择实现、样式细节、轨迹简化参数和地图更新频率，在不改变上述体验与数据保证的前提下确定。
 
 审阅本文后再把已确定的方案转成正式实施基线；执行计划需区分自动化验证与尚未完成的真机验证。本文不把技术候选项或性能目标写成验证结论。
