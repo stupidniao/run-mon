@@ -1,6 +1,6 @@
 # ADR-009: Local activity persistence
 
-- Status: **Proposed / Web adapter awaiting controller review; native adapter and device durability pending**
+- Status: **Web adapter accepted; native adapter and device durability pending**
 - Date: 2026-12-08
 - Decision owners: controller (review/acceptance), DeepSeek Harness worker (implementation evidence)
 - Related: [V1 replay design](../superpowers/specs/2026-12-07-v1-replay-design.md),
@@ -121,9 +121,9 @@ Negative and risks:
 
 ## Promotion criteria
 
-The Web adapter may be marked accepted after controller review of the repository
-port/schema and merge of PR #8. The ADR remains **Proposed** for native persistence
-until Task 4B and device work provide:
+The Web repository port and Dexie adapter were accepted after controller review
+and merge of PR #8 (`a309b17`). The native persistence decision remains open until
+Task 4B and device work provide:
 
 1. an evaluated, maintained SQLite plugin with compatible WebView packaging;
 2. the shared contract passing against real SQLite on a physical Android device;

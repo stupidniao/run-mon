@@ -1,6 +1,6 @@
 # Web storage PoC — IndexedDB, Dexie, and the shared repository contract
 
-- Status: Task 4A worker implementation evidence. Web storage is implemented and locally checked; controller review and PR merge are pending. Native/Android durability is not tested here and remains pending Task 4B.
+- Status: Task 4A Web storage is accepted and merged. Native/Android durability is not tested here and remains pending Task 4B and physical-device acceptance.
 - Date: 2026-12-08
 - Worker branch: `stupidniao/runmon-task-4a-storage`
 - PR: [#8](https://github.com/stupidniao/run-mon/pull/8)
