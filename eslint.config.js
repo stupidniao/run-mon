@@ -38,4 +38,10 @@ export default tseslint.config(
       },
     },
   },
+  {
+    files: ['packages/storage/browser/*.mjs'],
+    languageOptions: {
+      globals: globals.node,
+    },
+  },
 );
