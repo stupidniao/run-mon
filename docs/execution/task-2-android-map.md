@@ -6,14 +6,15 @@ Date: 2026-12-08. Controller-owned record.
 
 The user requested Task 2 through the established Orca/DeepSeek workflow. Follow-up answers explicitly select: generate the APK first because no physical device is currently available, keep physical-device acceptance pending, and support mainland China plus overseas map usage.
 
-The current engineering stage covers a Capacitor Android project, production-safe packaged configuration, MapLibre/synthetic-track PoC with offline/error behavior, Web/native CI, and a downloadable debug APK. This engineering delivery can be reviewed/merged under the standing PR policy once its actual checks pass. Full Task 2 completion, mainland/overseas field validation, and MapLibre ADR acceptance still require the deferred device evidence. Tasks 3–7, release publication, and deployment are not authorized.
+The current engineering stage covers a Capacitor Android project, production-safe packaged configuration, MapLibre/synthetic-track PoC with offline/error behavior, Web/native CI, and a downloadable debug APK. This engineering delivery can be reviewed/merged under the standing PR policy once its actual checks pass. Full Task 2 completion, mainland/overseas field validation, and MapLibre ADR acceptance still require the deferred device evidence. The user subsequently authorized orchestration of Tasks 3–7 in separate workers; see [parallel ledger](v1-parallel-plan.md). This worker's assignment remains Task 2 only. Release publication and deployment remain separately authorized.
 
 ## State
 
 - Baseline main: `d909eb3fd084d3738be417bc23f5e8f87feb9c65` (Task 1 and its verified delivery records).
 - Controller branch: `orchestrate/task-2-android-map`.
 - Run: `run_cec8d28439d8`.
-- Task: `task_3f00aedb834c` (ready for dispatch); Dispatch/worker identity pending startup receipt.
+- Task: `task_3f00aedb834c`, dispatched as `ctx_d926c6bc560d` to `structworker_9135751c-0f94-4935-82c5-14f94ea0598a`.
+- Worker worktree: `/Users/mbbljy/orca/workspaces/run-mon/runmon-task-2-android-map`, started from committed baseline `82e9aa5b8f6d3bbcca02b8ed8392cc648b1c1b84`.
 - Agent: DeepSeek Harness `dsh`; verify actual selected provider/model and generation, not just discovery.
 - Brief: `docs/tasks/task-02-android-map.md`.
 - Worker report destination: `docs/execution/task-2-report.md` in the worker branch.

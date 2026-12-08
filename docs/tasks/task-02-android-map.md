@@ -4,7 +4,7 @@
 
 You are the DeepSeek Harness implementation worker. Work only in your new Orca child worktree/task branch, from the committed controller baseline. The controller owns design rulings, review, CI acceptance, and squash merge; you implement, test, update related docs, and create the PR. Read this brief first, root `AGENTS.md`, and `docs/ORCA_WORKFLOW.md`.
 
-The user authorized Task 2 and explicitly chose: **no physical Android device for now; generate the APK first, and leave physical-device acceptance pending. Maps must cover both mainland China and overseas usage.** This is an authorized engineering-delivery stage, not approval to mark the full Android/MapLibre device PoC passed. Tasks 3–7 are not assigned.
+The user authorized Task 2 and explicitly chose: **no physical Android device for now; generate the APK first, and leave physical-device acceptance pending. Maps must cover both mainland China and overseas usage.** This is an authorized engineering-delivery stage, not approval to mark the full Android/MapLibre device PoC passed. The user subsequently authorized Tasks 3–7 in separate workers; this worker remains assigned Task 2 only. Preserve the expanded authorization and sibling ownership in [parallel ledger](../execution/v1-parallel-plan.md); do not change their source files or controller ledger.
 
 ## Existing baseline and environment
 
@@ -48,7 +48,7 @@ Create `apps/client/capacitor.config.ts` and the generated `apps/client/android/
 
 ## Documentation and delivery
 
-Keep README, AGENTS project context, PRD/TECH_DECISION execution notes, V1 design/plan, and `docs/poc/toolchain.md` consistent with what is now implemented versus pending. The Task 1 toolchain record is historical; add a dated Task 2 update rather than pretending its initial environment findings were current forever. The reusable workflow must stop saying only Task 1 is authorized: Task 2 engineering delivery is now authorized, while Tasks 3–7 are not.
+Keep README, AGENTS project context, PRD/TECH_DECISION execution notes, V1 design/plan, and `docs/poc/toolchain.md` consistent with what is now implemented versus pending. The Task 1 toolchain record is historical; add a dated Task 2 update rather than pretending its initial environment findings were current forever. Preserve the current authorization for Tasks 2–7 and independent sibling ownership; your implementation remains Task 2 only. Fetch/merge latest main and resolve shared docs/lockfile conflicts before PR readiness, without force-pushing or dropping another worker's accepted changes.
 
 Controller owns `docs/execution/task-2-android-map.md`; do not rewrite it. Worker owns `docs/execution/task-2-report.md`. Capture model/provider/effort used, selected versions and upstream references, red/green evidence, commands/results, final commits, browser observations, APK artifact/build provenance, limitations, and the pending phone/region checks. Do not expose credentials or private GPS. Keep immutable task brief unchanged; exclude it from formatting only if necessary and explain that narrow exclusion.
 

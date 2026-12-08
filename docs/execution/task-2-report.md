@@ -28,6 +28,12 @@ job, and synchronized documentation. CI passed both jobs on the implementation h
 follow-up commit re-runs the same workflow; its head/run/artifact values are
 recorded in the Orca completion message and PR checks.
 
+The branch also merged the controller's V1 parallel-authorization documentation
+baseline `1f2f82c` on top of the implementation, resolving shared-doc conflicts so
+both the actual Task 2 state and the global Tasks 2–7 authorization remain visible.
+That merge commit and its post-merge CI run are recorded in the Orca completion
+message; no sibling Task 3–7 implementation is included in this PR.
+
 Not delivered or not verified: physical-device install/launch, Android WebView/GPU
 behavior, lifecycle, same-signature upgrade, mainland/overseas field network and
 coordinate alignment. No local Gradle/native compilation was possible because this
@@ -320,6 +326,8 @@ Not performed; no device is available. See
 - Implementation: `307c795` (`feat: add Android packaging and map PoC`).
 - Report evidence: `1d3bad0` (`docs: record Task 2 implementation evidence`).
 - CI SDK package fix: `e0633ca` (`fix(ci): install Android API 37.0 platform package`).
+- V1 parallel-authorization baseline `1f2f82c` merged into the branch; the merge
+  commit and its CI are recorded in the Orca completion message.
 - Final report/CI-link commit: recorded in the Orca completion message.
 - PR: <https://github.com/stupidniao/run-mon/pull/4> (base `main`, non-draft).
 

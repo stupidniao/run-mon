@@ -16,7 +16,7 @@
 
 执行状态：Orca 受监督的 DeepSeek worker 已实现 Task 1 Web 基础工程并创建 PR #2，主控已完成 review、核对成功的 GitHub Web CI 并 Squash merge 到 `main`；证据见 [Task 1 pilot](execution/task-1-pilot.md)。仅完成该任务，不扩大到后续功能或真机 PoC。
 
-Task 2 随后获得用户授权，按「先生成 APK、真机验收待完成」执行 Android 与地图工程阶段，地图需兼顾中国大陆和海外。工程实现已在该任务分支/PR 中完成：Capacitor `9.1.1` Android 工程、打包资源安全检查、MapLibre GL JS `6.21.0` 合成路线预览、本地纯色降级及 CI debug 构建。Web 检查由 CI 复核，Android debug APK 由 CI 的 Gradle 构建生成；本机缺少 JDK/SDK，不声称本地原生编译通过。ADR-006 保持 Proposed，直到补充真机及中国大陆/海外目标网络验证。具体进度、工具链和待完成验收见 [Task 2 execution](execution/task-2-android-map.md)、[Android/map PoC](poc/android-map.md) 和 [toolchain](poc/toolchain.md)。这不授权 Tasks 3–7。
+Task 2 随后获得用户授权，按「先生成 APK、真机验收待完成」执行 Android 与地图工程阶段，地图需兼顾中国大陆和海外。工程实现已在该任务分支/PR 中完成：Capacitor `9.1.1` Android 工程、打包资源安全检查、MapLibre GL JS `6.21.0` 合成路线预览、本地纯色降级及 CI debug 构建。Web 检查由 CI 复核，Android debug APK 由 CI 的 Gradle 构建生成；本机缺少 JDK/SDK，不声称本地原生编译通过。ADR-006 保持 Proposed，直到补充真机及中国大陆/海外目标网络验证。用户进一步授权 Tasks 3–7 的独立 DeepSeek worker 编排：按纯包、播放控制、Web/native 存储与应用集成边界拆分，前置 PR 经主控验收并合并后放行下游。具体进度、工具链、接口和门槛见 [Task 2 execution](execution/task-2-android-map.md)、[Android/map PoC](poc/android-map.md)、[toolchain](poc/toolchain.md) 与 [并行编排记录](execution/v1-parallel-plan.md)。执行授权不等于技术 PoC 或 V1 验收通过。
 
 ## 1. Technical Objectives · 技术目标
 

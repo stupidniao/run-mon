@@ -16,7 +16,11 @@
 
 > 先读取 AGENTS.md、docs/ORCA_WORKFLOW.md、V1 执行计划和最新执行记录，再按 Orca 流程继续 Task N。DeepSeek 实现，你负责主控和 review。
 
-Task 1 已验收并合并。用户现已授权 Task 2，并明确「先生成 APK，暂时无真机，真机验收保持待完成」；地图需要中国大陆和海外。主控按该工程阶段执行 PR/review/merge，完整手机 PoC 和 MapLibre 选型验收仍待补证据，Tasks 3–7 未授权。Task 2 工程实现、工具链、降级/错误行为与 CI debug APK 证据见 [Android/map PoC](poc/android-map.md) 和 [Task 2 report](execution/task-2-report.md)；任务进度与真机/地区待验收项见 [执行记录](execution/task-2-android-map.md)，工具链更新见 [记录](poc/toolchain.md)。工程合并不等于真机验收或 MapLibre 选型通过。
+Task 1 已验收并合并。用户已授权 Task 2，并明确「先生成 APK，暂时无真机，真机验收保持待完成」；地图需要中国大陆和海外。Task 2 工程实现、工具链、降级/错误行为与 CI debug APK 证据见 [Android/map PoC](poc/android-map.md) 和 [Task 2 report](execution/task-2-report.md)；任务进度与真机/地区待验收项见 [执行记录](execution/task-2-android-map.md)，工具链更新见 [记录](poc/toolchain.md)。工程合并不等于真机验收或 MapLibre 选型通过。
+
+随后用户授权将剩余 Tasks 3–7 下发不同 worker 并继续执行。主控按 [并行编排记录](execution/v1-parallel-plan.md) 推进：首波 Task 2、3、5A，其他阶段等待前置 PR review/merge；上限三个实现任务并行。完整手机 PoC 和 MapLibre/存储选型验收仍待补证据。
+
+并行任务必须使用独立 Orca child worktree/新分支，并有精确接口与文件归属。每个下游任务登记 deps 和主控 review/merge gate；worker_done 仅表示 worker 交付报告，不直接放行下游。主控确认前置 PR 已合并、验收通过后，更新任务单到实际接口并提交包含全部前置 merge 的基线，再自行 resolve gate、派发。共享 manifest/lockfile/文档冲突由 PR worker 合并最新 main 后解决，主控串行合并。成功下发后结束当前 turn，等 Orca 消息唤醒；不轮询 worker。
 
 ## 主控怎样执行
 
