@@ -29,16 +29,16 @@ Each arrow means **controller acceptance and observed remote PR merge**, not onl
 
 Run: `run_cec8d28439d8` (created for Task 2; expanded by the user's parallel-task request). Original remote baseline: `d909eb3fd084d3738be417bc23f5e8f87feb9c65`. Task 2 started from committed controller documentation `82e9aa5b8f6d3bbcca02b8ed8392cc648b1c1b84`. New initial workers start from the committed `orchestrate/v1-parallel-tasks` branch containing this plan; no unreviewed application prerequisite is shared.
 
-| Phase | Orca task           | Start condition / controller gate                              | Brief                                                   | Current state                                      |
-| ----- | ------------------- | -------------------------------------------------------------- | ------------------------------------------------------- | -------------------------------------------------- |
-| 2     | `task_3f00aedb834c` | Already authorized APK-first                                   | [Android/map](../tasks/task-02-android-map.md)          | Dispatched, `ctx_d926c6bc560d`; no accepted PR yet |
-| 3     | `task_2668dc77439f` | Independent of Task 2                                          | [GPX](../tasks/task-03-gpx.md)                          | Ready; startup receipt pending                     |
-| 5A    | `task_883e7a37d38a` | Independent clock and controlled UI                            | [Playback](../tasks/task-05a-playback.md)               | Ready; startup receipt pending                     |
-| 4A    | `task_222febd2c3b8` | Task 3 merged; `gate_6b7085fb1361`                             | [Web storage](../tasks/task-04a-web-storage.md)         | Queued, not dispatched                             |
-| 5B    | `task_ec5e259d4d30` | Task 3 merged; `gate_54e498fdd627`                             | [Replay geometry](../tasks/task-05b-replay-geometry.md) | Queued, not dispatched                             |
-| 4B    | `task_802713fd0661` | Tasks 2 engineering + 4A merged; `gate_b79002314126`           | [Native storage](../tasks/task-04b-native-storage.md)   | Queued, not dispatched                             |
-| 6     | `task_a0d647a47c59` | Tasks 2 engineering + 4B + 5A + 5B merged; `gate_ca9b1e582289` | [Integration](../tasks/task-06-integration.md)          | Queued, not dispatched                             |
-| 7     | `task_f0834a62ca14` | Task 6 merged; `gate_f9fad39a20a0`                             | [Validation](../tasks/task-07-validation.md)            | Queued, not dispatched                             |
+| Phase | Orca task           | Start condition / controller gate                              | Brief                                                   | Current state                                   |
+| ----- | ------------------- | -------------------------------------------------------------- | ------------------------------------------------------- | ----------------------------------------------- |
+| 2     | `task_3f00aedb834c` | Already authorized APK-first                                   | [Android/map](../tasks/task-02-android-map.md)          | PR #4 changes requested; fix `ctx_04521d8c985b` |
+| 3     | `task_2668dc77439f` | Independent of Task 2                                          | [GPX](../tasks/task-03-gpx.md)                          | PR #6 changes requested; fix `ctx_5038185d4bb4` |
+| 5A    | `task_883e7a37d38a` | Independent clock and controlled UI                            | [Playback](../tasks/task-05a-playback.md)               | PR #5 MERGED `7cf996c`; Task 5A delivered       |
+| 4A    | `task_222febd2c3b8` | Task 3 merged; `gate_6b7085fb1361`                             | [Web storage](../tasks/task-04a-web-storage.md)         | Queued, not dispatched                          |
+| 5B    | `task_ec5e259d4d30` | Task 3 merged; `gate_54e498fdd627`                             | [Replay geometry](../tasks/task-05b-replay-geometry.md) | Queued, not dispatched                          |
+| 4B    | `task_802713fd0661` | Tasks 2 engineering + 4A merged; `gate_b79002314126`           | [Native storage](../tasks/task-04b-native-storage.md)   | Queued, not dispatched                          |
+| 6     | `task_a0d647a47c59` | Tasks 2 engineering + 4B + 5A + 5B merged; `gate_ca9b1e582289` | [Integration](../tasks/task-06-integration.md)          | Queued, not dispatched                          |
+| 7     | `task_f0834a62ca14` | Task 6 merged; `gate_f9fad39a20a0`                             | [Validation](../tasks/task-07-validation.md)            | Queued, not dispatched                          |
 
 Pending gates belong to the controller and do not request new user approval. Resolve only with prerequisite PR URLs, accepted head/merge SHAs and passing validation. If review finds problems, send fixes to the owning worker; do not resolve dependent gates or label a worker report as accepted.
 
@@ -64,9 +64,9 @@ Shared manifests, lockfile, README and current-state docs can still overlap. Bef
 - [x] Create a new controller branch before edits and write bounded briefs/interfaces.
 - [x] Register all phase tasks and dependency IDs in the existing local Run.
 - [x] Record every downstream review/merge gate and verify only Tasks 3/5A are initially ready.
-- [ ] Commit consistent dispatch documents and inspect every initial startup receipt.
-- [ ] Notify Task 2 of sibling ownership and expanded global authorization; its assignment remains Task 2 only.
-- [ ] Record actual new worker identities/worktrees/dispatches from receipts.
+- [x] Commit consistent dispatch documents and inspect every initial startup receipt.
+- [x] Notify Task 2 of sibling ownership and expanded global authorization; its assignment remains Task 2 only.
+- [x] Record actual new worker identities/worktrees/dispatches from receipts.
 - [ ] On Orca wake, handle the named check or complete message; read questions/reports and review exact latest PR heads. No status polling or wait loops.
 - [ ] After each accepted remote merge, record PR/head/CI/merge evidence, refresh queued specs against concrete APIs, and commit a launch baseline containing all prerequisite merges. Queued specs are snapshots: explicitly direct the worker to the versioned current brief and any API corrections when launching; if scope/dependencies change materially, register a replacement task and preserve the old record.
 - [ ] Resolve that phase's gate and dispatch the ready task in a fresh Orca child worktree. The controller owns all gate resolutions; ordinary completion never bypasses them.
@@ -74,6 +74,25 @@ Shared manifests, lockfile, README and current-state docs can still overlap. Bef
 
 ## Evidence and limitations
 
-This is a dispatch plan, not an implementation/acceptance report. Only Task 1 is remotely delivered. Task 2 is in flight; all newly registered phases have no implementation acceptance yet. Per-worker reports use `docs/execution/task-3-report.md`, `task-5a-report.md`, `task-4a-report.md`, `task-5b-report.md`, `task-4b-report.md`, `task-6-report.md`, `task-7-report.md`. The controller adds review/PR/merge records after receiving actual evidence.
+This is a dispatch plan, not an implementation/acceptance report. Tasks 1 and 5A are remotely delivered. Tasks 2 and 3 are in review correction; downstream phases have no implementation acceptance yet. Per-worker reports use `docs/execution/task-3-report.md`, `task-5a-report.md`, `task-4a-report.md`, `task-5b-report.md`, `task-4b-report.md`, `task-6-report.md`, `task-7-report.md`. The controller adds review/PR/merge records after receiving actual evidence.
 
 Pre-dispatch checks on the documentation baseline: pinned Node/pnpm `pnpm check` passed (format, lint, typecheck, 3 existing shell tests, production Web build). `git diff --check` and local Markdown-link validation passed. The Orca registry showed only Tasks 3 and 5A ready, Task 2 dispatched, and all five downstream phases blocked by controller gates. These checks validate the dispatch baseline, not the unimplemented features.
+
+## Initial startup receipts
+
+Both new starts exited 0 with `state: ready`, agent `dsh`, account model `["deepseek-account","deepseek-flash"]`, kept-open structured workers, from documentation baseline `1f2f82c635226147198b9f6c838076dfdf1cc08f`. Ready is the startup receipt, not implementation success. Starts ran concurrently; all receipts/errors were inspected.
+
+| Phase | Worker identity                                     | Orca child worktree                                             |
+| ----- | --------------------------------------------------- | --------------------------------------------------------------- |
+| 3     | `structworker_126d7a71-5953-4e5d-9766-ff3fb3f7792f` | `/Users/mbbljy/orca/workspaces/run-mon/runmon-task-3-gpx`       |
+| 5A    | `structworker_75b72569-06a4-45ae-9256-cc6b550107f8` | `/Users/mbbljy/orca/workspaces/run-mon/runmon-task-5a-playback` |
+
+Task 2 received coordination handoff `msg_746e12ca9dff` directing it to preserve sibling ownership/global authorization, merge the coordinator documentation baseline before PR readiness, and refresh from main before final checks. Its existing scope and pending phone gates are unchanged. No downstream task was dispatched and no review/merge gate was resolved at startup. The controller now yields for Orca messages rather than polling workers.
+
+## Review updates
+
+Task 2: [initial controller review](../reviews/2026-12-08-task-2-review.md) found two reproducible issues at PR #4 head `256d20e`; fixes were sent to its existing follow-up worker. CI/APK evidence was verified, but engineering acceptance/merge is pending. Task 5A reported PR #5 head `bdfff9f93dda11bd0e206897028ec2b5a48b5bad` ready with green Web CI; controller review is pending. These worker completions do not resolve downstream gates.
+
+Task 5A: [initial controller review](../reviews/2026-12-08-task-5a-review.md) found elapsed-freeze and endpoint-gesture regressions; fix follow-up `ctx_a730a56874e6` is dispatched. Task 2 docs-only head `ac0d828` was reported with green CI, and code fixes are now running as `ctx_04521d8c985b`. Task 3 reported PR #6 head `5f2107eee77efe984ffb73a383071adbd0a10dca` ready; controller review is pending. At that initial-review point, no task in this wave was accepted/merged.
+
+Task 5A re-review accepted head `af4c78869a7b66660d44a9e53895570a5630201f`: four controller regressions passed, full `pnpm check` passed (56 tests), and new-head Web CI passed. Controller observed PR #5 MERGED at `2026-12-08T08:03:06Z`, squash commit `7cf996cc4de48d3462b817f0e5427852771fc76d`. Task 5A engineering delivery is complete; App/map/device integration remains pending. Task 3 [initial review](../reviews/2026-12-08-task-3-review.md) found namespace, geometric replayability, XML character and CDATA issues; follow-up `ctx_5038185d4bb4` / `task_26ca18bbf2f1` owns corrections. All downstream gates remain unresolved because their full prerequisite sets are not yet accepted/merged.

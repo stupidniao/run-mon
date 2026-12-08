@@ -111,6 +111,8 @@ Add package manifests, exports, and strict TypeScript configuration when each pa
 
 ### Task 5: Deterministic replay geometry and controls
 
+**Parallel progress:** Task 5A clock/controlled UI is accepted and remotely delivered through PR #5, merge `7cf996cc4de48d3462b817f0e5427852771fc76d`; [review evidence](../../reviews/2026-12-08-task-5a-review.md) records corrected semantics, 56 tests and passing Web CI. Task 5B geometry and Task 6 map/App/lifecycle integration remain pending; the combined Task 5 steps below are not all complete.
+
 **Files:** Create `packages/geo-engine/src/{replay.ts,replay.test.ts}`, `apps/client/src/features/replay/{playback-controller.ts,playback-controller.test.ts,ReplayControls.tsx,ReplayControls.test.tsx}`. Modify map rendering to accept sampled replay frames.
 
 **Interfaces:** `prepareReplay(track: ParsedTrack): ReplayTimeline` produces immutable sections with normalized point progress and `durationMs: 30000`. Define/export concrete `ReplayTimeline` and `ReplayFrame` types in `replay.ts`; frame fields are `position: { latitude: number; longitude: number }`, `completedSectionCount: number`, `activeSectionIndex: number`, `activePointIndex: number`. `sampleReplay(timeline: ReplayTimeline, progress: number): ReplayFrame` clamps progress to `[0,1]`, interpolates continuous edges, and selects the next section at an exact distance-mode boundary. The `0` and `1` endpoints always return original first/last points.
