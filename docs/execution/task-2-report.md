@@ -41,8 +41,11 @@ were implemented with red/green regressions and a browser source-failure check; 
 debug-signing wording was also corrected. Before final readiness, latest
 `origin/main` (`7cf996c`, Task 5A PR #5) was merged and the shared docs conflicts
 were resolved to retain both Task 2 state and the Task 5A/main authorization; the
-final branch therefore also runs main's playback tests. Post-fix head/CI/APK values
-are recorded in the Orca completion message and PR checks.
+final branch therefore also runs main's playback tests. Controller review/docs
+baseline `aa699f5` (Task 2/3/5A review records and Task 5A delivery status) was then
+merged before final readiness; controller-owned records were preserved unchanged.
+Post-fix head/CI/APK values are recorded in the Orca completion message and PR
+checks.
 
 Not delivered or not verified: physical-device install/launch, Android WebView/GPU
 behavior, lifecycle, same-signature upgrade, mainland/overseas field network and
@@ -402,6 +405,8 @@ Not performed; no device is available. See
   commit and its CI are recorded in the Orca completion message.
 - Latest `origin/main` (`7cf996c`, Task 5A PR #5) merged before final readiness; its
   merge commit and final CI/APK are reported through Orca.
+- Controller review/docs baseline `aa699f5` merged after the review fixes; the merge
+  commit is reported through Orca and adds controller-owned review records only.
 - Final report/CI-link commit: recorded in the Orca completion message.
 - PR: <https://github.com/stupidniao/run-mon/pull/4> (base `main`, non-draft).
 

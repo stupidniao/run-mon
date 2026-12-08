@@ -18,7 +18,9 @@ The current engineering stage covers a Capacitor Android project, production-saf
 - Agent: DeepSeek Harness `dsh`; verify actual selected provider/model and generation, not just discovery.
 - Brief: `docs/tasks/task-02-android-map.md`.
 - Worker report destination: `docs/execution/task-2-report.md` in the worker branch.
-- Engineering implementation, Web checks, Android CI/APK, PR review/merge: pending.
+- Engineering implementation reported in [PR #4](https://github.com/stupidniao/run-mon/pull/4), head `256d20ea5b88186ee1d241451280b22a40cb169e`; Web and Android CI run `48013978283` passed and the controller verified its APK hash/config.
+- Controller initial review: changes requested for post-style tile-error handling and the Manifest cleartext guard; **not accepted or merged**. See [review evidence](../reviews/2026-12-08-task-2-review.md).
+- Documentation follow-up `ctx_a9351930410e`, task `task_6df01c647d73`, completed as head `ac0d828c412683c517415b8badd6cfa762874bf1`; worker reports CI `48014610786` passed. This docs-only merge does not address the two code findings. Feedback `msg_24a166022844` is now running as follow-up `ctx_04521d8c985b` in the same worker/worktree; fixes, current-head CI/APK and renewed review remain required.
 - Physical device: unavailable; all handset install/WebView/GPU/lifecycle/upgrade/Live Reload checks pending.
 - Regional requirement: mainland China and overseas; actual field/network verification pending.
 
@@ -37,4 +39,4 @@ The current engineering stage covers a Capacitor Android project, production-saf
 
 ## Review and delivery evidence
 
-To be populated after the worker reports: baseline/head range, complete changed-file review, relevant checks, selected dependency/tool versions, APK artifact/run/hash, provider/coordinate observations, corrections, PR URL/CI, merge SHA, and deferred manual gates. Do not mark pending checks passed.
+Initial review and actual CI/APK evidence are recorded in the review linked above. APK SHA-256 for the reviewed head is `4bb2fbdf745093713e2c4c8f36a1c69a3f62e5c04df510c5bc866278758f252c`. Final accepted head, corrected checks and merge SHA remain pending. The worker is also merging updated parallel-orchestration docs; any newer head requires renewed review/check evidence. Do not mark pending checks passed.
