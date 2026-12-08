@@ -2,8 +2,8 @@
 
 - Created: 2026-12-07
 - Updated: 2026-12-08
-- Status: Draft, awaiting approval; Task 1 Web shell delivered to main through PR #2
-- Execution note (2026-12-08): Task 1 已通过主控 review 与 GitHub Web CI，经 PR #2 Squash merge 到 `main`；证据见 [pilot record](../../execution/task-1-pilot.md)。用户现已授权 Task 2：先生成 APK，暂时无手机，真机验收保持待完成；地图需要中国大陆和海外。该工程阶段允许在实际 Web/native CI 通过后 review/merge，但 MapLibre 实机 PoC 仍待验证。Tasks 3–7 未开始，后续回放细节仍待审阅，不视为完整 V1 批准。Task 2 进度见 [执行记录](../../execution/task-2-android-map.md)。
+- Status: Staged engineering execution authorized for Tasks 2–7; technical/device acceptance pending; Task 1 delivered through PR #2
+- Execution note (2026-12-08): Task 1 已通过主控 review 与 GitHub Web CI，经 PR #2 Squash merge 到 `main`；证据见 [pilot record](../../execution/task-1-pilot.md)。用户已授权 Task 2：先生成 APK，暂时无手机，真机验收保持待完成；地图需要中国大陆和海外。随后授权 Tasks 3–7 按独立 DeepSeek worker 编排执行，以本设计及任务单作为实现默认值，前置 PR 经主控验收与合并后放行下游。GPX 与播放控制可与 Task 2 并行；工程阶段可在实际规定检查通过后 review/merge，MapLibre/存储实机 PoC 与完整 V1 验收仍待验证。进度和接口边界见 [并行编排记录](../../execution/v1-parallel-plan.md) 与 [Task 2 记录](../../execution/task-2-android-map.md)。
 - Scope: V1 = 手动导入 GPX + 本地活动列表 + 地图动画回放
 - Confirmed on 2026-12-08: 先交付回放，备份与恢复放到后续版本
 
@@ -13,7 +13,7 @@ RunMon 第一版回答一个最小问题：我跑过的路，能不能在自己�
 
 先打通「选文件 → 导入 → 本地保存 → 地图回放」这一条路径，为后续地理探索与游戏提供可靠基础。PRD 中的长期探索、城市及 RPG 愿景保留，但不进入本次 V1。
 
-本文补齐交互和异常行为，供后续执行计划使用。除上方明确确认的版本取舍外，下列具体默认值是本轮设计建议，随本文一起等待审阅，并不表示已经实测或获得批准。
+本文补齐交互和异常行为，供执行计划使用。用户已授权按现有设计与任务单分阶段实现；下列默认值作为实现与 review 基线，涉及接口的进一步裁决记录在任务单中。授权执行不代表默认值已经实测，技术选型和完整 V1 验收仍以实际证据为准。
 
 ## 2. Goals and non-goals · 范围
 

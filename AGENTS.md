@@ -6,7 +6,7 @@
 
 ## Project context and documentation
 
-RunMon is an Android-first, local-first running application. The delivered Task 1 is a pnpm monorepo with a minimal React/Vite Web shell, strict TypeScript, ESLint, Prettier, Vitest, and React Testing Library. Task 2 Android packaging/map engineering is now authorized and being dispatched; it is not implemented or verified yet. The user chose APK generation first, with no phone currently available and all physical-device acceptance kept pending; map usage must cover mainland China and overseas. Tasks 3–7 remain unstarted and V1's remaining design details remain draft.
+RunMon is an Android-first, local-first running application. The delivered Task 1 is a pnpm monorepo with a minimal React/Vite Web shell, strict TypeScript, ESLint, Prettier, Vitest, and React Testing Library. Tasks 2–7 are authorized for staged engineering execution through Orca/DeepSeek. Task 2 Android/map is in flight; Task 3 GPX and Task 5A playback controls can run independently beside it. Downstream phases wait for controller acceptance and prerequisite PR merges. The user chose APK generation first, with no phone currently available and all physical-device acceptance kept pending; maps must cover mainland China and overseas. Remaining design defaults guide implementation but are not claims of verified V1 behavior. See `docs/execution/v1-parallel-plan.md` for the authoritative task DAG, boundaries and current dispatch state.
 
 ## Orca execution workflow
 
@@ -20,7 +20,7 @@ RunMon is an Android-first, local-first running application. The delivered Task 
 - Keep controller review and acceptance in the versioned execution/review records. Orca `task-update --note` is worker-only; the controller must not use it to annotate settled worker tasks.
 - Standing PR policy, confirmed by the user on 2026-12-08: after the controller accepts the latest PR head, all task-required validation and required CI checks pass, conflicts are resolved, and repository branch/review rules are satisfied, the controller is authorized to squash merge the PR into `main` without asking again. Verify and bind the merge to the reviewed head SHA; any new commit requires renewed review/check evidence. Never bypass protection, required reviews, or failed/pending checks with admin privileges. Record PR URL, accepted head SHA, checks, and merge commit in the execution/review records.
 - PR delivery is complete only after the controller observes the remote PR as merged and records its merge commit. Local integration, worker completion, a created PR, or queued auto-merge alone must not be reported as final delivery.
-- Task 1 is delivered through PR #2 and record sync PR #3. Task 2 engineering delivery is authorized through the same worker-PR/controller-merge flow; the user explicitly deferred physical-device acceptance while requesting an APK first. Engineering merge does not complete the device PoC or accept MapLibre. Tasks 3–7, release publication, and deployment remain unassigned. Current state belongs in `docs/execution/task-2-android-map.md`.
+- Task 1 is delivered through PR #2 and record sync PR #3. Tasks 2–7 engineering delivery is authorized through the same worker-PR/controller-merge flow, with separate worktrees and at most three active implementation assignments. Dependency completion requires controller acceptance and observed prerequisite PR merges; resolve the downstream controller gate before dispatch. Engineering merge does not complete device PoCs or accept MapLibre/native durability. Release publication and deployment remain separately authorized. Current state belongs in `docs/execution/v1-parallel-plan.md` and the per-task ledgers.
 
 - `README.md`: project entry point and documentation index.
 - `docs/ORCA_WORKFLOW.md`: reusable Orca/DeepSeek procedure, task artifacts, resume instructions, and verified pilot lessons.
@@ -37,5 +37,7 @@ RunMon is an Android-first, local-first running application. The delivered Task 
 - `docs/reviews/2026-12-08-task-1-review.md`: controller review, correction, acceptance, and integration evidence.
 - `docs/tasks/task-02-android-map.md`: self-contained Task 2 scope, APK-first acceptance, and deferred device/region gates.
 - `docs/execution/task-2-android-map.md`: controller-owned Task 2 progress, PR/CI/APK, review, and pending manual evidence.
+- `docs/execution/v1-parallel-plan.md`: controller-owned parallel DAG, task/gate/dispatch registry, ownership and resume checklist.
+- `docs/tasks/parallel-worker-rules.md`: shared worker delivery and conflict-resolution rules; task phase briefs define exact owned files and interfaces.
 
 When implementation plans are added, keep them consistent with the approved design. If documents conflict, reconcile the conflict explicitly rather than silently treating one document as approval of a different scope.
