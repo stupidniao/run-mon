@@ -65,6 +65,11 @@ export function createPlaybackController(options: {
     emit();
   }
 
+  function progressAt(timestamp: number): number {
+    const elapsed = Math.max(0, timestamp - anchorTime);
+    return Math.min(1, anchorProgress + elapsed / durationMs);
+  }
+
   function stopFrame(): void {
     frameToken += 1;
     if (frameHandle !== null) {
@@ -84,8 +89,7 @@ export function createPlaybackController(options: {
         return;
       }
       frameHandle = null;
-      const elapsed = Math.max(0, timestamp - anchorTime);
-      const nextProgress = Math.min(1, anchorProgress + elapsed / durationMs);
+      const nextProgress = progressAt(timestamp);
       if (nextProgress >= 1) {
         stopFrame();
         update(1, 'ended');
@@ -122,10 +126,17 @@ export function createPlaybackController(options: {
       return;
     }
     resumeAfterSeek = false;
-    stopFrame();
     if (status === 'playing') {
-      update(progress, 'paused');
+      const nextProgress = progressAt(scheduler.now());
+      stopFrame();
+      if (nextProgress >= 1) {
+        update(1, 'ended');
+      } else {
+        update(nextProgress, 'paused');
+      }
+      return;
     }
+    stopFrame();
   }
 
   function seek(value: number): void {
@@ -139,7 +150,6 @@ export function createPlaybackController(options: {
 
     if (seeking) {
       if (nextProgress >= 1) {
-        resumeAfterSeek = false;
         stopFrame();
         update(1, 'ended');
       } else {
@@ -175,11 +185,19 @@ export function createPlaybackController(options: {
       return;
     }
     seeking = true;
-    resumeAfterSeek = status === 'playing';
-    if (resumeAfterSeek) {
+    if (status === 'playing') {
+      const nextProgress = progressAt(scheduler.now());
       stopFrame();
-      update(progress, 'paused');
+      if (nextProgress >= 1) {
+        resumeAfterSeek = false;
+        update(1, 'ended');
+      } else {
+        resumeAfterSeek = true;
+        update(nextProgress, 'paused');
+      }
+      return;
     }
+    resumeAfterSeek = false;
   }
 
   function endSeek(): void {
@@ -212,10 +230,17 @@ export function createPlaybackController(options: {
       return;
     }
     resumeAfterSeek = false;
-    stopFrame();
     if (status === 'playing') {
-      update(progress, 'paused');
+      const nextProgress = progressAt(scheduler.now());
+      stopFrame();
+      if (nextProgress >= 1) {
+        update(1, 'ended');
+      } else {
+        update(nextProgress, 'paused');
+      }
+      return;
     }
+    stopFrame();
   }
 
   function dispose(): void {

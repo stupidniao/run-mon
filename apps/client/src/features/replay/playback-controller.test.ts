@@ -32,12 +32,16 @@ class ManualScheduler implements PlaybackScheduler {
   }
 
   advance(ms: number): void {
-    this.time += ms;
+    this.advanceClock(ms);
     const due = [...this.pending.values()];
     this.pending.clear();
     for (const callback of due) {
       callback(this.time);
     }
+  }
+
+  advanceClock(ms: number): void {
+    this.time += ms;
   }
 
   pendingFrames(): number {
@@ -428,5 +432,180 @@ describe('createPlaybackController', () => {
     lookedUp.progress = 0.75;
     lookedUp.status = 'ended';
     expect(controller.getSnapshot()).toEqual({ progress: 0, status: 'playing' });
+  });
+
+  it.each(['pause', 'beginSeek', 'background'] as const)(
+    '%s captures elapsed time even when no frame has been delivered',
+    (method) => {
+      const { controller, scheduler, changes } = setup();
+
+      controller.play();
+      scheduler.advanceClock(3000);
+      expect(controller.getSnapshot()).toEqual({ progress: 0, status: 'playing' });
+
+      controller[method]();
+
+      expect(controller.getSnapshot().progress).toBeCloseTo(0.1, 10);
+      expect(controller.getSnapshot().status).toBe('paused');
+      expect(scheduler.pendingFrames()).toBe(0);
+      expect(changes.map((change) => change.status)).toEqual(['playing', 'paused']);
+      expect(changes[changes.length - 1]?.progress).toBeCloseTo(0.1, 10);
+    },
+  );
+
+  it.each(['pause', 'background'] as const)(
+    '%s ends playback that reached the duration between frames',
+    (method) => {
+      const { controller, scheduler, changes } = setup();
+
+      controller.play();
+      scheduler.advanceClock(30000);
+
+      controller[method]();
+
+      expect(controller.getSnapshot()).toEqual({ progress: 1, status: 'ended' });
+      expect(scheduler.pendingFrames()).toBe(0);
+      expect(changes.map((change) => change.status)).toEqual(['playing', 'ended']);
+    },
+  );
+
+  it('ends a between-frame duration when a seek begins without resume intent', () => {
+    const { controller, scheduler } = setup();
+
+    controller.play();
+    scheduler.advanceClock(30000);
+    controller.beginSeek();
+    expect(controller.getSnapshot()).toEqual({ progress: 1, status: 'ended' });
+    expect(scheduler.pendingFrames()).toBe(0);
+
+    controller.seek(0.4);
+    expect(controller.getSnapshot()).toEqual({ progress: 0.4, status: 'paused' });
+
+    controller.endSeek();
+    expect(controller.getSnapshot()).toEqual({ progress: 0.4, status: 'paused' });
+    expect(scheduler.pendingFrames()).toBe(0);
+  });
+
+  it('resumes from frozen between-frame progress', () => {
+    const { controller, scheduler } = setup();
+
+    controller.play();
+    scheduler.advanceClock(3000);
+    controller.pause();
+    expect(controller.getSnapshot().progress).toBeCloseTo(0.1, 10);
+
+    controller.play();
+    expect(controller.getSnapshot()).toEqual({ progress: 0.1, status: 'playing' });
+    expect(scheduler.pendingFrames()).toBe(1);
+
+    scheduler.advance(3000);
+    expect(controller.getSnapshot().progress).toBeCloseTo(0.2, 10);
+  });
+
+  it('suppresses a cancelled frame after freezing between-frame progress', () => {
+    const { controller, scheduler, changes } = setup();
+
+    controller.play();
+    scheduler.advanceClock(3000);
+    controller.pause();
+    const emitted = changes.length;
+
+    scheduler.advanceClock(9000);
+    scheduler.fireCancelled();
+
+    expect(controller.getSnapshot().progress).toBeCloseTo(0.1, 10);
+    expect(controller.getSnapshot().status).toBe('paused');
+    expect(changes.length).toBe(emitted);
+    expect(scheduler.pendingFrames()).toBe(0);
+  });
+
+  it('keeps repeated freezes idempotent after capturing elapsed time', () => {
+    const { controller, scheduler, changes } = setup();
+
+    controller.play();
+    scheduler.advanceClock(3000);
+    controller.pause();
+    const emitted = changes.length;
+
+    controller.pause();
+    controller.background();
+
+    expect(controller.getSnapshot().progress).toBeCloseTo(0.1, 10);
+    expect(controller.getSnapshot().status).toBe('paused');
+    expect(changes.length).toBe(emitted);
+    expect(scheduler.pendingFrames()).toBe(0);
+  });
+
+  it('preserves playing resume intent when a seek gesture touches the end and returns', () => {
+    const { controller, scheduler } = setup();
+
+    controller.play();
+    controller.beginSeek();
+    controller.seek(1);
+    expect(controller.getSnapshot()).toEqual({ progress: 1, status: 'ended' });
+
+    controller.seek(0.5);
+    expect(controller.getSnapshot()).toEqual({ progress: 0.5, status: 'paused' });
+
+    controller.endSeek();
+    expect(controller.getSnapshot()).toEqual({ progress: 0.5, status: 'playing' });
+    expect(scheduler.pendingFrames()).toBe(1);
+
+    scheduler.advance(3000);
+    expect(controller.getSnapshot().progress).toBeCloseTo(0.6, 10);
+    expect(controller.getSnapshot().status).toBe('playing');
+  });
+
+  it('ends when a seek gesture finishes at the end', () => {
+    const { controller, scheduler } = setup();
+
+    controller.play();
+    controller.beginSeek();
+    controller.seek(0.5);
+    controller.seek(1);
+    controller.endSeek();
+
+    expect(controller.getSnapshot()).toEqual({ progress: 1, status: 'ended' });
+    expect(scheduler.pendingFrames()).toBe(0);
+  });
+
+  it.each(['pause', 'background'] as const)(
+    '%s during a seek clears resume intent after touching the end',
+    (method) => {
+      const { controller, scheduler } = setup();
+
+      controller.play();
+      controller.beginSeek();
+      controller.seek(1);
+      controller[method]();
+      controller.seek(0.4);
+      controller.endSeek();
+
+      expect(controller.getSnapshot()).toEqual({ progress: 0.4, status: 'paused' });
+      expect(scheduler.pendingFrames()).toBe(0);
+    },
+  );
+
+  it('does not resume a paused seek gesture that touches the end and returns', () => {
+    const { controller, scheduler } = setup();
+
+    controller.beginSeek();
+    controller.seek(1);
+    controller.seek(0.5);
+    controller.endSeek();
+
+    expect(controller.getSnapshot()).toEqual({ progress: 0.5, status: 'paused' });
+    expect(scheduler.pendingFrames()).toBe(0);
+  });
+
+  it('ends on a direct seek to one while playing', () => {
+    const { controller, scheduler } = setup();
+
+    controller.play();
+    scheduler.advanceClock(3000);
+    controller.seek(1);
+
+    expect(controller.getSnapshot()).toEqual({ progress: 1, status: 'ended' });
+    expect(scheduler.pendingFrames()).toBe(0);
   });
 });
