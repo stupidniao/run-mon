@@ -12,7 +12,7 @@
 
 **Status:** Task 1 is authorized on 2026-12-08 as an Orca/DeepSeek execution pilot. The controller dispatches and reviews; DeepSeek implements and fixes. Tasks 2–7 and their detailed design defaults remain draft and are not authorized by this pilot. The user confirmed replay first and backup/restore afterward. Authorization to run Task 1 does not establish passed checks or PoCs. See [pilot record](../../execution/task-1-pilot.md).
 
-**Pilot progress:** The Task 1 worker was dispatched but is blocked before implementation by missing DeepSeek provider credentials; no Task 1 steps are marked complete.
+**Pilot progress:** The original Task 1 worker is being resumed after its stale API-key model selection was changed to the existing DeepSeek account model. Implementation/review evidence remains pending; no Task 1 steps are marked complete.
 
 ## Global Constraints
 
