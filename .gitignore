@@ -7,3 +7,6 @@ coverage/
 .DS_Store
 *.local
 pnpm-debug.log*
+
+# Generated synthetic fixtures are reproducible, not committed.
+fixtures/gpx/generated/

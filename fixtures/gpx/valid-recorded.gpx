@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="RunMon synthetic fixtures" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata>
+    <name>Synthetic Recorded Run</name>
+  </metadata>
+  <trk>
+    <name>Recorded loop</name>
+    <trkseg>
+      <trkpt lat="31.2304" lon="121.4737"><ele>4.5</ele><time>2026-01-01T00:00:00Z</time></trkpt>
+      <trkpt lat="31.2310" lon="121.4742"><ele>5.0</ele><time>2026-01-01T00:00:10.500Z</time></trkpt>
+      <trkpt lat="31.2316" lon="121.4748"><ele>5.5</ele><time>2026-01-01T00:00:21Z</time></trkpt>
+    </trkseg>
+  </trk>
+</gpx>

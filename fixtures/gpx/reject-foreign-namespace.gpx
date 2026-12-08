@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="RunMon synthetic fixtures" xmlns="urn:runmon:unrelated">
+  <trk>
+    <trkseg>
+      <trkpt lat="0" lon="0" />
+      <trkpt lat="0" lon="0.001" />
+    </trkseg>
+  </trk>
+</gpx>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="RunMon synthetic fixtures" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata>
+    <name>Synthetic Multi Segment</name>
+  </metadata>
+  <trk>
+    <name>First track</name>
+    <trkseg>
+      <trkpt lat="10" lon="20"><time>2026-01-01T00:00:00Z</time></trkpt>
+      <trkpt lat="10.0001" lon="20.0001"><time>2026-01-01T00:00:01Z</time></trkpt>
+    </trkseg>
+    <trkseg>
+      <trkpt lat="10.0002" lon="20.0002"><time>2026-01-01T00:00:02Z</time></trkpt>
+      <trkpt lat="10.0003" lon="20.0003"><time>2026-01-01T00:00:03Z</time></trkpt>
+    </trkseg>
+  </trk>
+  <trk>
+    <name>Second track</name>
+    <trkseg>
+      <trkpt lat="10.0004" lon="20.0004"><time>2026-01-01T00:00:04Z</time></trkpt>
+    </trkseg>
+  </trk>
+</gpx>
