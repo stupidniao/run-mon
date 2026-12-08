@@ -1,6 +1,6 @@
 # Task 4A report — repository port, shared contract, and Dexie
 
-- Status: implementation complete and locally green; the branch is refreshed against Task 5B `47d3eed` and PR #8 is open for controller review and merge. Not accepted or merged yet.
+- Status: accepted and merged. PR #8 head `bf0b9b3cf13f1c3f2b9bc13aa33a65a30230b95f` passed controller review and CI, then squash-merged as `a309b17c907aea7a6684a8d089ab97f3871a48af` at `2026-12-08T08:33:52Z`.
 - Worker branch: `stupidniao/runmon-task-4a-storage`
 - Dispatch baseline: `a1ed284` (controller documentation baseline; it did not yet contain the merged Task 3 code)
 - Baseline refresh: `d6a8919` merged `origin/main` `4d4e6e5` (Task 3 PR #6); `03a75de` merged `origin/main` `ad30dbc` (Task 2 PR #4); `3bfe7ef` merged `origin/main` `47d3eed` (Task 5B PR #7) and preserved the merged replay geometry code/report
@@ -21,7 +21,7 @@
   - an isolated Vite/playwright-core browser runner under `packages/storage/browser/`.
 - Docs added: [Web storage PoC](../poc/storage.md), [ADR-009](../adr/ADR-009-local-persistence.md), and this report.
 
-No Task 4A edits were made to the app entry, import UI, Capacitor/Android project, or CI. The branch only merges the current `main` to keep the baseline current.
+No Task 4A edits were made to the app entry, import UI, Capacitor/Android project, or CI. The worker refreshed its branch by merging accepted `main` changes before final validation.
 
 ## Red then green
 
@@ -93,7 +93,8 @@ PR #8 became dirty after PR #7 (Task 5B) merged as `47d3eed`. I merged
 `packages/geo-engine/src/replay.ts`, `replay.test.ts`, `index.ts`, and
 `docs/execution/task-5b-report.md` were preserved unchanged. README now records
 Task 2, Task 3, Task 5A, and Task 5B as delivered, with Task 4A still in
-controller review.
+controller review at the time of that refresh. The follow-up review accepted
+the refreshed PR head, which was merged as recorded above.
 
 After the refresh, `pnpm check` passes with 215 tests (82 client, 77 parser, 48
 geo, 8 storage), and the storage browser contract still passes in Chrome
