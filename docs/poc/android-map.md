@@ -187,7 +187,7 @@ of reporting a false success. The artifact path is
 `apps/client/android/app/build/outputs/apk/debug/app-debug.apk`.
 
 The GitHub Actions `Android debug APK` job installs Temurin JDK 21,
-`android-actions/setup-android` with `platforms;android-37` and
+`android-actions/setup-android` with `platforms;android-37.0` and
 `build-tools;37.0.0`, runs `pnpm android:build`, hashes the APK with SHA-256, and
 uploads the APK plus hash file as the `runmon-android-debug-apk` artifact. This is
 an internal debug artifact, not a signed release or deployment. Exact run,

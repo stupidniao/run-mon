@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { spawnSync } from 'node:child_process';
-import { accessSync, constants, existsSync, readFileSync } from 'node:fs';
+import { accessSync, constants, existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -94,18 +94,25 @@ if (!sdkRoot) {
   );
 } else {
   const compileSdk = compileSdkVersion();
+  const platformsDir = join(sdkRoot, 'platforms');
+  const installedPlatforms = existsSync(platformsDir) ? readdirSync(platformsDir) : [];
 
   if (!compileSdk) {
     issues.push('Could not read compileSdkVersion from apps/client/android/variables.gradle.');
-  } else if (!existsSync(join(sdkRoot, 'platforms', `android-${compileSdk}`))) {
+  } else if (
+    !installedPlatforms.some(
+      (name) => name === `android-${compileSdk}` || name.startsWith(`android-${compileSdk}.`),
+    )
+  ) {
     issues.push(
-      `Android SDK platform android-${compileSdk} is missing. Install it with: sdkmanager "platforms;android-${compileSdk}"`,
+      `Android SDK platform for API ${compileSdk} is missing. Install it with: sdkmanager "platforms;android-${compileSdk}.0" (or "platforms;android-${compileSdk}" for older SDK layouts).`,
     );
   }
 
-  const buildTools = join(sdkRoot, 'build-tools');
+  const buildToolsDir = join(sdkRoot, 'build-tools');
+  const installedBuildTools = existsSync(buildToolsDir) ? readdirSync(buildToolsDir) : [];
 
-  if (!existsSync(buildTools)) {
+  if (installedBuildTools.length === 0) {
     issues.push(
       `Android SDK build-tools are missing. Install them with: sdkmanager "build-tools;${compileSdk}.0.0"`,
     );
