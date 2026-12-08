@@ -51,5 +51,6 @@ For subsequent tasks or a new controller session, follow the [Orca and DeepSeek 
 - [Task 1 controller review](docs/reviews/2026-12-08-task-1-review.md)
 - [Task 2 brief](docs/tasks/task-02-android-map.md)
 - [Task 2 execution and pending device gates](docs/execution/task-2-android-map.md)
+- [Task 5A implementation report](docs/execution/task-5a-report.md)
 - [V1 parallel execution, task registry and gates](docs/execution/v1-parallel-plan.md)
 - [Shared parallel worker rules](docs/tasks/parallel-worker-rules.md)
