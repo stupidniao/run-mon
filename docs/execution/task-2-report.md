@@ -184,6 +184,8 @@ text.
 | `node scripts/preflight-android.mjs`             | Exit 1 with the same missing JDK/SDK messages                                                                                                   |
 | Browser check (headless Chrome `158.0.8127.108`) | Remote style/tiles rendered; both fixtures rendered; blocked network fell back; retry recovered; context loss and WebGL-disabled errors visible |
 | Local Gradle/native APK build                    | Not run; no JDK/SDK on this host                                                                                                                |
+| Clean-source frozen install + `pnpm check`       | Pass in a temporary `git archive HEAD` checkout (no `node_modules`/`dist`); install and 26/26 tests succeeded                                   |
+| Clean-source `pnpm android:sync`                 | Pass in the same checkout; generated config/assets inspected and matched the guard                                                              |
 
 Exact local preflight output:
 
@@ -287,7 +289,7 @@ Not performed; no device is available. See
 
 ## Commits and PR
 
-- Implementation commit: recorded in the Orca completion message.
+- Implementation commit: `307c795` (`feat: add Android packaging and map PoC`).
 - Report/CI-link commit: recorded in the Orca completion message.
 - PR: recorded in the Orca completion message.
 
