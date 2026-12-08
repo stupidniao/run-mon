@@ -3,7 +3,8 @@
 - Status: implementation and local checks complete; controller review, CI, and merge pending.
 - Worker branch: `stupidniao/runmon-task-3-gpx`
 - Baseline: `1f2f82c` (task branch created by Orca from the orchestration baseline)
-- Implementation commit / PR: recorded in the delivery update below.
+- Implementation commit: `e982578dd65168a60f68411f78686e9ecec00c1f`
+- PR: <https://github.com/stupidniao/run-mon/pull/6> (base `main`, open)
 - Toolchain: Node `24.23.0`, pnpm `11.9.0` (pinned toolchain at `/tmp/runmon-toolchain/node-v24.23.0-darwin-arm64/bin`)
 - Parser version: `fast-xml-parser` `5.12.1`, `parserVersion: 1` in the domain contract.
 
@@ -95,4 +96,4 @@ Duration  1.40s
 - `parserVersion` is fixed at `1`; future contract changes must bump it.
 - Empty source `trkseg` elements are preserved as empty segments in `ParsedTrack`, while `splitTrack` omits empty derived sections.
 - The 20 MiB and 100,000-point limits were checked in Node; Android device performance and the 100,000-point import stress case remain pending for Task 7/device acceptance.
-- Physical-device, CI, and controller review gates are not claimed as passed by this report. CI status and PR URL are added after remote delivery.
+- Physical-device, CI, and controller review gates are not claimed as passed by this report. The final PR head SHA and CI run status are reported through the Orca dispatch and the PR checks page.
