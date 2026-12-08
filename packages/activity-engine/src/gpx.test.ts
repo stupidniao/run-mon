@@ -86,9 +86,9 @@ describe('parseGpx track structure', () => {
   it('ignores extension elements whose names resemble track elements', () => {
     const xml = gpx(
       `<trk><trkseg>${trkPt('1', '2')}${trkPt('1.001', '2.001')}</trkseg></trk>` +
-        `<extensions>` +
+        `<extensions xmlns:x="urn:runmon:test">` +
         `<trkpt lat="50" lon="50"/>` +
-        `<x:trkseg xmlns:x="urn:runmon:test"><x:trkpt lat="60" lon="60"/></x:trkseg>` +
+        `<x:trkseg><x:trkpt lat="60" lon="60"/></x:trkseg>` +
         `<track><trkpt lat="70" lon="70"/></track>` +
         `<x:time>not-a-timestamp</x:time>` +
         `</extensions>`,
@@ -201,6 +201,95 @@ describe('parseGpx track structure', () => {
   });
 });
 
+describe('parseGpx namespace identity', () => {
+  it('accepts namespace-free legacy GPX only as a documented compatibility mode', () => {
+    const track = parseGpx(readFixture('valid-namespace-free-legacy.gpx'));
+
+    expect(track.name).toBe('Synthetic Namespace-Free Legacy');
+    expect(track.segments[0]).toHaveLength(2);
+    expect(track.timingMode).toBe('recorded');
+    expect(track.durationMs).toBe(5_000);
+  });
+
+  it('rejects default and prefixed foreign-namespace roots', () => {
+    expect(() => parseGpx(readFixture('reject-foreign-namespace.gpx'))).toThrow(/命名空间/);
+
+    const prefixed = `<x:gpx xmlns:x="urn:unrelated"><x:trk><x:trkseg>${trkPt(
+      '0',
+      '0',
+    )}${trkPt('0', '0.001')}</x:trkseg></x:trk></x:gpx>`;
+
+    expect(() => parseGpx(encode(prefixed))).toThrow(/命名空间/);
+  });
+
+  it('rejects an unbound namespace prefix', () => {
+    const unboundRoot = `<x:gpx><x:trk><x:trkseg>${trkPt('0', '0')}${trkPt(
+      '0',
+      '0.001',
+    )}</x:trkseg></x:trk></x:gpx>`;
+
+    expect(() => parseGpx(encode(unboundRoot))).toThrow(/命名空间/);
+  });
+
+  it('ignores foreign-namespaced tracks, segments, and points', () => {
+    const xml =
+      `<gpx version="1.1" xmlns="${GPX_NAMESPACE}" xmlns:x="urn:extension">` +
+      `<x:trk><x:trkseg><x:trkpt lat="10" lon="10"/></x:trkseg></x:trk>` +
+      `<trk>` +
+      `<trkseg>${trkPt('0', '0')}${trkPt('0', '0.001')}</trkseg>` +
+      `<trkseg xmlns="urn:extension"><trkpt lat="20" lon="20"/></trkseg>` +
+      `</trk>` +
+      `</gpx>`;
+
+    const track = parseGpx(encode(xml));
+
+    expect(track.segments).toHaveLength(1);
+    expect(track.segments[0]).toHaveLength(2);
+    expect(track.segments[0]?.[0]).toEqual({ latitude: 0, longitude: 0, timestampMs: null });
+  });
+
+  it('does not let a foreign-prefixed latitude satisfy the unqualified lat attribute', () => {
+    const xml =
+      `<gpx version="1.1" xmlns="${GPX_NAMESPACE}" xmlns:e="urn:extension"><trk><trkseg>` +
+      `<trkpt e:lat="0" lon="0"/><trkpt e:lat="0" lon="0.001"/>` +
+      `</trkseg></trk></gpx>`;
+
+    expect(() => parseGpx(encode(xml))).toThrow(/纬度/);
+  });
+
+  it('ignores a foreign-namespaced time before the actual GPX time', () => {
+    const xml =
+      `<gpx version="1.1" xmlns="${GPX_NAMESPACE}" xmlns:e="urn:extension"><trk><trkseg>` +
+      `<trkpt lat="0" lon="0"><e:time>invalid extension value</e:time><time>2026-01-01T00:00:00Z</time></trkpt>` +
+      `<trkpt lat="0" lon="0.001"><time>2026-01-01T00:00:01Z</time></trkpt>` +
+      `</trkseg></trk></gpx>`;
+
+    expect(parseGpx(encode(xml)).timingMode).toBe('recorded');
+  });
+
+  it('accepts prefixed GPX elements under a default-namespace root', () => {
+    const xml =
+      `<gpx version="1.1" xmlns="${GPX_NAMESPACE}" xmlns:g="${GPX_NAMESPACE}">` +
+      `<g:trk><g:trkseg>${trkPt('0', '0')}${trkPt('0', '0.001')}</g:trkseg></g:trk>` +
+      `</gpx>`;
+
+    expect(parseGpx(encode(xml)).segments[0]).toHaveLength(2);
+  });
+
+  it('respects prefix rebinding below the root', () => {
+    const xml =
+      `<gpx version="1.1" xmlns="${GPX_NAMESPACE}" xmlns:p="${GPX_NAMESPACE}">` +
+      `<p:trk xmlns:p="urn:extension"><p:trkseg><p:trkpt lat="10" lon="10"/></p:trkseg></p:trk>` +
+      `<trk><trkseg>${trkPt('0', '0')}${trkPt('0', '0.001')}</trkseg></trk>` +
+      `</gpx>`;
+
+    const track = parseGpx(encode(xml));
+
+    expect(track.segments).toHaveLength(1);
+    expect(track.segments[0]).toHaveLength(2);
+  });
+});
+
 describe('parseGpx coordinate validation', () => {
   it('accepts zero coordinates, coordinate boundaries, and antimeridian geometry', () => {
     const zero = parseGpx(encode(gpx(trkSeg(`${trkPt('0', '0')}${trkPt('0', '0.001')}`))));
@@ -257,6 +346,86 @@ describe('parseGpx coordinate validation', () => {
 
     expect(() => parseGpx(readFixture('reject-stationary.gpx'))).toThrow('没有可回放的连续轨迹段');
     expectNoReplayableSection(gpx(trkSeg(`${trkPt('1', '2')}${trkPt('1', '2')}`)));
+  });
+
+  it('rejects +/-180 and same-pole coordinates that denote one stationary position', () => {
+    expectNoReplayableSection(gpx(trkSeg(`${trkPt('0', '180')}${trkPt('0', '-180')}`)));
+    expectNoReplayableSection(gpx(trkSeg(`${trkPt('90', '0')}${trkPt('90', '120')}`)));
+    expectNoReplayableSection(gpx(trkSeg(`${trkPt('-90', '10')}${trkPt('-90', '-140')}`)));
+  });
+
+  it('keeps real antimeridian and tiny movement replayable without a distance epsilon', () => {
+    const antimeridian = parseGpx(
+      encode(gpx(trkSeg(`${trkPt('0', '179.9999')}${trkPt('0', '-179.9999')}`))),
+    );
+    expect(antimeridian.segments[0]?.map((point) => point.longitude)).toEqual([
+      179.9999, -179.9999,
+    ]);
+
+    const tiny = parseGpx(encode(gpx(trkSeg(`${trkPt('0', '0')}${trkPt('0', '0.000000001')}`))));
+    expect(tiny.segments[0]?.map((point) => point.longitude)).toEqual([0, 0.000000001]);
+
+    const equivalentThenRealMovement = parseGpx(
+      encode(gpx(trkSeg(`${trkPt('0', '180')}${trkPt('0', '-180')}${trkPt('0', '-179.9')}`))),
+    );
+    expect(equivalentThenRealMovement.segments[0]).toHaveLength(3);
+  });
+});
+
+describe('parseGpx XML 1.0 characters', () => {
+  const nameDocument = (value: string): string =>
+    gpx(
+      `<trk><name>${value}</name><trkseg>${trkPt('0', '0')}${trkPt('0', '0.001')}</trkseg></trk>`,
+    );
+
+  const illegalCharacters: ReadonlyArray<readonly [label: string, value: string]> = [
+    ['a numeric NUL', '&#0;'],
+    ['a numeric 0x1', '&#1;'],
+    ['a numeric FFFE', '&#xFFFE;'],
+    ['a numeric FFFF', '&#xFFFF;'],
+    ['a numeric surrogate', '&#xD800;'],
+    ['a literal NUL', String.fromCharCode(0)],
+    ['a literal 0x1', String.fromCharCode(1)],
+    ['a literal FFFE', String.fromCharCode(0xfffe)],
+    ['a literal FFFF', String.fromCharCode(0xffff)],
+  ];
+
+  it.each(illegalCharacters)('rejects %s', (_label, value) => {
+    expect(() => parseGpx(encode(nameDocument(value)))).toThrow();
+  });
+
+  it('preserves legal tab, LF, CR, and astral characters', () => {
+    const track = parseGpx(encode(nameDocument('A&#x9;B&#xA;C&#xD;D😀E&#x1F600;F')));
+
+    expect(track.name).toBe('A\tB\nC\rD😀E😀F');
+  });
+});
+
+describe('parseGpx CDATA text', () => {
+  const nameDocument = (value: string): string =>
+    gpx(
+      `<trk><name>${value}</name><trkseg>${trkPt('0', '0')}${trkPt('0', '0.001')}</trkseg></trk>`,
+    );
+
+  it('preserves entity-looking text literally inside CDATA', () => {
+    expect(parseGpx(encode(nameDocument('<![CDATA[A &amp; B]]>'))).name).toBe('A &amp; B');
+    expect(parseGpx(encode(nameDocument('<![CDATA[A &unknown; B]]>'))).name).toBe('A &unknown; B');
+  });
+
+  it('decodes ordinary references exactly once', () => {
+    expect(parseGpx(encode(nameDocument('&amp;amp;'))).name).toBe('&amp;');
+  });
+
+  it('decodes normal text once while preserving mixed text/CDATA ordering', () => {
+    const track = parseGpx(encode(nameDocument('X &amp; Y<![CDATA[C &amp; D]]>Z &lt;W&gt;')));
+
+    expect(track.name).toBe('X & YC &amp; DZ <W>');
+  });
+
+  it('keeps markup-looking CDATA inert', () => {
+    const track = parseGpx(encode(nameDocument('<![CDATA[<script>alert(1)</script>]]>')));
+
+    expect(track.name).toBe('<script>alert(1)</script>');
   });
 });
 
