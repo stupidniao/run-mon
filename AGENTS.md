@@ -15,6 +15,7 @@ RunMon is an Android-first, local-first running application. The repository cont
 - Start each implementation task in an Orca-managed child worktree on a new task branch based on the committed project baseline. Do not push, publish, merge into the default branch, or start later tasks unless included in the authorized scope.
 - Workers must not delegate to additional agents or review their own work as the controller. Send questions and completion reports through Orca's dispatch context. Return branch, commit IDs, checks with outcomes, limitations, and the report path.
 - A worker completion report starts controller review; it is not review acceptance. Fixes return to the assigned DeepSeek worker. Integrate only after review passes.
+- Keep controller review and acceptance in the versioned execution/review records. Orca `task-update --note` is worker-only; the controller must not use it to annotate settled worker tasks.
 - Current authorization: Task 1 (runnable Web workspace and quality checks) has passed controller review and is integrated into the local `integration/task-1-web-foundation` branch. Final integration check evidence is recorded in the pilot ledger. Tasks 2–7 remain unstarted and their design details remain draft; no default-branch merge, push, or publication is included.
 
 - `README.md`: project entry point and documentation index.

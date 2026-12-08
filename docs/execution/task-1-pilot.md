@@ -54,6 +54,8 @@ Integrated-tree evidence, observed by the controller on 2026-12-08:
 
 The final acceptance-record change is documentation only. Its formatting and Git status are checked before the closing commit. No push, default-branch merge, publication, worktree removal, GitHub CI execution, Android work, or Task 2 start occurred. Both controller and DeepSeek task worktrees are preserved.
 
+Orca bookkeeping note: an attempt to attach the controller verdict using `task-update --note` was refused because that field is reserved for active workers (`effectsApplied: false`). No task state changed; both worker tasks were already completed. The versioned controller review and this ledger hold the acceptance verdict. The restriction is recorded in `AGENTS.md` for future tasks.
+
 ## Startup blocker and recovery history
 
 The worker was created successfully, but its first generation failed with `notSignedIn`: DeepSeek Harness has no API key for provider route `deepseek-official`. Orca also reports that its DeepSeek API credentials are not configured. Installed CLI and discovered model names do not establish provider authentication.
