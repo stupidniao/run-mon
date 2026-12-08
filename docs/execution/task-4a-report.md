@@ -1,9 +1,9 @@
 # Task 4A report — repository port, shared contract, and Dexie
 
-- Status: implementation complete and locally green; PR #8 is open for controller review and merge. Not accepted or merged yet.
+- Status: implementation complete and locally green; the branch is refreshed against Task 5B `47d3eed` and PR #8 is open for controller review and merge. Not accepted or merged yet.
 - Worker branch: `stupidniao/runmon-task-4a-storage`
 - Dispatch baseline: `a1ed284` (controller documentation baseline; it did not yet contain the merged Task 3 code)
-- Baseline refresh: `d6a8919` merged `origin/main` `4d4e6e5` (Task 3 PR #6); `03a75de` merged `origin/main` `ad30dbc` (Task 2 PR #4) before PR readiness
+- Baseline refresh: `d6a8919` merged `origin/main` `4d4e6e5` (Task 3 PR #6); `03a75de` merged `origin/main` `ad30dbc` (Task 2 PR #4); `3bfe7ef` merged `origin/main` `47d3eed` (Task 5B PR #7) and preserved the merged replay geometry code/report
 - Implementation commit: `b700b9f` (`feat: add transactional Dexie activity repository`)
 - PR: [#8](https://github.com/stupidniao/run-mon/pull/8) (base `main`; the reviewed head includes this report and the docs commit)
 - Toolchain: Node `24.23.0`, pnpm `11.9.0` from `/tmp/runmon-toolchain`
@@ -86,6 +86,21 @@ still desktop Chrome only: it is not Android WebView, SQLite, forced termination
 APK upgrade, quota pressure, or a device benchmark. The runner is not part of
 `pnpm check` or CI.
 
+## Task 5B refresh (2026-12-08)
+
+PR #8 became dirty after PR #7 (Task 5B) merged as `47d3eed`. I merged
+`origin/main` as `3bfe7ef`; the only conflict was `README.md`. The merged
+`packages/geo-engine/src/replay.ts`, `replay.test.ts`, `index.ts`, and
+`docs/execution/task-5b-report.md` were preserved unchanged. README now records
+Task 2, Task 3, Task 5A, and Task 5B as delivered, with Task 4A still in
+controller review.
+
+After the refresh, `pnpm check` passes with 215 tests (82 client, 77 parser, 48
+geo, 8 storage), and the storage browser contract still passes in Chrome
+`158.0.8127.108` with 7/7 contract scenarios and restart persistence. The exact
+refreshed PR head is reported in the coordinator dispatch because it includes
+this documentation commit.
+
 ## Checks
 
 ```sh
@@ -93,11 +108,12 @@ pnpm install --frozen-lockfile          # pass, already up to date
 pnpm --filter @runmon/storage typecheck # pass
 pnpm --filter @runmon/storage test      # 8 tests pass
 pnpm --filter @runmon/storage test:browser # Chrome 158, 7/7 contract + restart persistence
-pnpm check                              # format, lint, typecheck, 152 tests, Web build pass
+pnpm check                              # format, lint, typecheck, 215 tests, Web build pass
 ```
 
-`pnpm check` includes 56 client, 77 parser, 11 geo, and 8 storage tests. The
-production Web build succeeds with the merged Task 2 Android/map client.
+`pnpm check` includes 82 client, 77 parser, 48 geo, and 8 storage tests (215
+total). The production Web build succeeds with the merged Task 2 Android/map and
+Task 5B replay-geometry code.
 
 ## Dependencies
 
