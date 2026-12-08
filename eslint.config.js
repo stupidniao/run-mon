@@ -6,6 +6,7 @@ export default tseslint.config(
   {
     ignores: [
       '**/dist/**',
+      '**/dist-contract/**',
       '**/coverage/**',
       '**/node_modules/**',
       // Generated/copied Capacitor web assets and Gradle build outputs. Native

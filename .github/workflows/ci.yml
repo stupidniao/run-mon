@@ -35,6 +35,17 @@ jobs:
       - name: Run quality checks
         run: pnpm check
 
+      - name: Build isolated native storage contract bundle
+        run: pnpm --filter @runmon/client build:contract
+
+      - name: Upload native storage contract bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: runmon-native-storage-contract
+          path: apps/client/dist-contract
+          if-no-files-found: error
+          retention-days: 14
+
   android:
     name: Android debug APK
     runs-on: ubuntu-latest
@@ -81,6 +92,9 @@ jobs:
       - name: Build debug APK
         run: pnpm android:build
 
+      - name: Verify packaged assets exclude the native contract harness
+        run: node apps/client/scripts/check-storage-harness.mjs --bundle apps/client/android/app/src/main/assets/public --mode native
+
       - name: Hash debug APK
         run: sha256sum apps/client/android/app/build/outputs/apk/debug/app-debug.apk | tee apk-sha256.txt
 
@@ -91,5 +105,21 @@ jobs:
           path: |
             apps/client/android/app/build/outputs/apk/debug/app-debug.apk
             apk-sha256.txt
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Build debug native storage contract APK
+        run: pnpm --filter @runmon/client android:contract:build
+
+      - name: Hash native storage contract APK
+        run: sha256sum apps/client/android/app/build/outputs/apk/debug/app-debug-contract.apk | tee contract-apk-sha256.txt
+
+      - name: Upload native storage contract APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: runmon-native-storage-contract-apk
+          path: |
+            apps/client/android/app/build/outputs/apk/debug/app-debug-contract.apk
+            contract-apk-sha256.txt
           if-no-files-found: error
           retention-days: 14
