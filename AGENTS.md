@@ -6,7 +6,7 @@
 
 ## Project context and documentation
 
-RunMon is an Android-first, local-first running application. The delivered Task 1 is a pnpm monorepo with a minimal React/Vite Web shell, strict TypeScript, ESLint, Prettier, Vitest, and React Testing Library. Tasks 2–7 are authorized for staged engineering execution through Orca/DeepSeek. Task 2 Android/map is in flight; Task 3 GPX and Task 5A playback controls can run independently beside it. Downstream phases wait for controller acceptance and prerequisite PR merges. The user chose APK generation first, with no phone currently available and all physical-device acceptance kept pending; maps must cover mainland China and overseas. Remaining design defaults guide implementation but are not claims of verified V1 behavior. See `docs/execution/v1-parallel-plan.md` for the authoritative task DAG, boundaries and current dispatch state.
+RunMon is an Android-first, local-first running application. Task 1 delivered the pnpm React/Vite Web shell and quality checks. Task 5A's reusable playback clock/controlled UI is delivered through PR #5, with App/map/native wiring still deferred to Task 6. Tasks 2–7 are authorized for staged engineering execution through Orca/DeepSeek; Task 2 Android/map and Task 3 GPX are in review correction. Downstream phases wait for controller acceptance and prerequisite PR merges. The user chose APK generation first, with no phone currently available and all physical-device acceptance kept pending; maps must cover mainland China and overseas. Remaining design defaults guide implementation but are not claims of verified V1 behavior. See `docs/execution/v1-parallel-plan.md` for the authoritative task DAG, boundaries and current dispatch state.
 
 ## Orca execution workflow
 
