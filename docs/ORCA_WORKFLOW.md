@@ -16,7 +16,7 @@
 
 > 先读取 AGENTS.md、docs/ORCA_WORKFLOW.md、V1 执行计划和最新执行记录，再按 Orca 流程继续 Task N。DeepSeek 实现，你负责主控和 review。
 
-Task 1 已验收并合并。用户现已授权 Task 2，并明确「先生成 APK，暂时无真机，真机验收保持待完成」；地图需要中国大陆和海外。主控按该工程阶段执行 PR/review/merge，完整手机 PoC 和 MapLibre 选型验收仍待补证据，Tasks 3–7 未授权。Task 2 当前前置条件和进度见 [执行记录](execution/task-2-android-map.md)；上次工具链检查见 [记录](poc/toolchain.md)。
+Task 1 已验收并合并。用户现已授权 Task 2，并明确「先生成 APK，暂时无真机，真机验收保持待完成」；地图需要中国大陆和海外。主控按该工程阶段执行 PR/review/merge，完整手机 PoC 和 MapLibre 选型验收仍待补证据，Tasks 3–7 未授权。Task 2 工程实现、工具链、降级/错误行为与 CI debug APK 证据见 [Android/map PoC](poc/android-map.md) 和 [Task 2 report](execution/task-2-report.md)；任务进度与真机/地区待验收项见 [执行记录](execution/task-2-android-map.md)，工具链更新见 [记录](poc/toolchain.md)。工程合并不等于真机验收或 MapLibre 选型通过。
 
 ## 主控怎样执行
 

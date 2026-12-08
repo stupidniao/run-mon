@@ -6,7 +6,7 @@
 
 ## Project context and documentation
 
-RunMon is an Android-first, local-first running application. The delivered Task 1 is a pnpm monorepo with a minimal React/Vite Web shell, strict TypeScript, ESLint, Prettier, Vitest, and React Testing Library. Task 2 Android packaging/map engineering is now authorized and being dispatched; it is not implemented or verified yet. The user chose APK generation first, with no phone currently available and all physical-device acceptance kept pending; map usage must cover mainland China and overseas. Tasks 3–7 remain unstarted and V1's remaining design details remain draft.
+RunMon is an Android-first, local-first running application. The delivered Task 1 is a pnpm monorepo with a minimal React/Vite Web shell, strict TypeScript, ESLint, Prettier, Vitest, and React Testing Library. Task 2 engineering is implemented in a worker branch/PR: a Capacitor Android project, packaged-resource safety guards, a MapLibre synthetic-route map PoC for mainland-China and overseas fixtures, a local plain-color fallback, and CI Web plus Android debug-APK jobs. Physical-device, WebView/GPU, and mainland/overseas field acceptance remain pending (no phone is available); MapLibre stays Proposed. Tasks 3–7 remain unstarted and V1's remaining design details remain draft.
 
 ## Orca execution workflow
 
@@ -37,5 +37,8 @@ RunMon is an Android-first, local-first running application. The delivered Task 
 - `docs/reviews/2026-12-08-task-1-review.md`: controller review, correction, acceptance, and integration evidence.
 - `docs/tasks/task-02-android-map.md`: self-contained Task 2 scope, APK-first acceptance, and deferred device/region gates.
 - `docs/execution/task-2-android-map.md`: controller-owned Task 2 progress, PR/CI/APK, review, and pending manual evidence.
+- `docs/poc/android-map.md`: Android package/map engineering implementation, provider and coordinate notes, Live Reload procedure, and pending device/region checklist.
+- `docs/adr/ADR-006-map-rendering.md`: MapLibre map-rendering decision, currently `Proposed / physical-device PoC pending`.
+- `docs/execution/task-2-report.md`: worker implementation report, red/green evidence, CI/APK provenance, and limitations.
 
 When implementation plans are added, keep them consistent with the approved design. If documents conflict, reconcile the conflict explicitly rather than silently treating one document as approval of a different scope.

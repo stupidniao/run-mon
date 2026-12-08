@@ -1,0 +1,296 @@
+# Task 2 Implementation Report — Android packaging and early map PoC
+
+Date: 2026-12-08. Worker: DeepSeek Harness via Orca. Task: `task_3f00aedb834c`,
+Dispatch: `ctx_d926c6bc560d`, Run: `run_cec8d28439d8`.
+Branch: `stupidniao/runmon-task-2-android-map`. Baseline: `82e9aa5` (Task 1 delivery
+`73ecf37` plus record sync `d909eb3` and the authorized Task 2 brief/docs commit).
+Report path: `docs/execution/task-2-report.md`.
+
+## Runtime and model
+
+- Worker runtime: DeepSeek Harness (`dsh`) launched by Orca as a supervised worker
+  in a child worktree.
+- Model identifier exposed to the worker session: `deepseek-flash`.
+- Provider route and reasoning effort are not surfaced in the worker session or
+  Orca dispatch metadata (`worker-show` reports workspace/state, not model/effort).
+  The controller should confirm the actual provider/model/effort from its dispatch
+  configuration; this report does not guess them.
+
+## Status at handoff
+
+The engineering deliverable is implemented on the task branch: Capacitor Android
+project, packaged-resource configuration guards, MapLibre synthetic-route map PoC
+with mainland-China and overseas fixtures, offline plain-color fallback, GPU/context
+error handling, native build scripts, CI Web checks plus a real Android debug-build
+job, and synchronized documentation. The worker PR and final CI/APK evidence are
+recorded below once available.
+
+Not delivered or not verified: physical-device install/launch, Android WebView/GPU
+behavior, lifecycle, same-signature upgrade, mainland/overseas field network and
+coordinate alignment. No local Gradle/native compilation was possible because this
+host has no JDK or Android SDK. ADR-006 remains `Proposed / physical-device PoC
+pending`; full Task 2 is not complete.
+
+## Implementation summary
+
+- **Capacitor Android packaging.** Added `apps/client/capacitor.config.ts` with
+  `appId: 'dev.runmon.app'`, `appName: 'RunMon'`, `webDir: 'dist'`, and mixed
+  content disabled. Generated `apps/client/android/` with
+  `@capacitor/cli@9.1.1`; committed native sources, Gradle wrapper
+  (`gradlew`, `gradlew.bat`, wrapper JAR, `gradle-wrapper.properties`), and ignored
+  generated Web copies/build outputs/local SDK paths. The generated template is
+  Gradle `9.8.2`, AGP `9.4.1`, compile/target SDK `37`, min SDK `26`, Java 21.
+- **Map PoC.** `apps/client/src/map/MapView.tsx` keeps the public entry
+  `MapView({ track })` with `[longitude, latitude]` WGS84 pairs. It renders a
+  GeoJSON synthetic line and an original plain circle start marker, fits the
+  route, and reinstalls sources/layers after style changes. MapLibre `6.21.0` is
+  loaded as ESM with the Vite worker URL setup required by v6.
+- **Configurable provider/style.** Default style is no-key OpenFreeMap Liberty;
+  `VITE_MAP_STYLE_URL` overrides it from ignored local configuration. Visible
+  OpenStreetMap/OpenFreeMap/MapLibre attribution is always rendered; the style's
+  own attribution control also appears.
+- **Fallback and errors.** Bundled `offline-style.json` (style spec v8, no sources,
+  glyphs, or sprite) replaces a failed remote style while retaining the route and
+  showing a non-blocking retry. Constructor/WebGL2 failure and WebGL context loss
+  show visible error states with retry; the library and disabled Import GPX entry
+  stay usable. Unmount disposes the map, listeners, and canvas handler; StrictMode
+  leaves one live map.
+- **Fixtures and shell.** Added synthetic mainland (Beijing Olympic Forest Park) and
+  overseas (Hyde Park, London) fixtures with a region select in the existing
+  shell. Task 1's heading, empty library, and disabled import entry are preserved;
+  `App.test.tsx` retains the three original assertions and adds map-section checks.
+- **Guards and scripts.** `apps/client/scripts/check-native-config.mjs` validates
+  the evaluated source config (pre-sync via `cap config --json`) and the generated
+  packaged `capacitor.config.json` + `AndroidManifest.xml` (post-sync, rejecting
+  `server.url`, cleartext, non-HTTPS scheme, mixed content, and
+  `usesCleartextTraffic`). `preflight-android.mjs` checks Node 24+, Java 21+, the
+  Android SDK platform/build-tools, and the Gradle wrapper with actionable errors.
+  Root scripts: `pnpm android:sync` and `pnpm android:build`; client adds
+  `dev:live` on explicit port 5174.
+- **CI.** Retained the Web quality job and added an `Android debug APK` job
+  (Temurin 21, Android SDK 37/build-tools 37.0.0/platform-tools, `pnpm
+android:build`, SHA-256, artifact upload). Least privilege remains
+  `contents: read`.
+- **Docs.** Added `docs/poc/android-map.md`, `docs/adr/ADR-006-map-rendering.md`,
+  this report, and a dated Task 2 toolchain update. Updated README, AGENTS project
+  context/docs index, PRD, TECH_DECISION, V1 design, plan status, and
+  ORCA_WORKFLOW. Controller-owned `docs/execution/task-2-android-map.md` and the
+  immutable briefs were not rewritten.
+
+## Versions selected
+
+| Component             | Version / choice                                    |
+| --------------------- | --------------------------------------------------- |
+| Node.js               | `24.23.0` (pinned, task-local)                      |
+| pnpm                  | `11.9.0` (pinned)                                   |
+| `@capacitor/core`     | `9.1.1`                                             |
+| `@capacitor/android`  | `9.1.1`                                             |
+| `@capacitor/cli`      | `9.1.1` (dev)                                       |
+| MapLibre GL JS        | `6.21.0`                                            |
+| Gradle wrapper        | `9.8.2`                                             |
+| Android Gradle Plugin | `9.4.1`                                             |
+| Java (CI)             | Temurin `21`                                        |
+| Android SDK           | platform `37`, build-tools `37.0.0`, min SDK `26`   |
+| Vite / Vitest / TS    | `8.4.1` / `5.1.2` / `6.0.3` (unchanged from Task 1) |
+
+Upstream references checked during implementation:
+
+- Capacitor environment setup: <https://capacitorjs.com/docs/getting-started/environment-setup>
+- Capacitor 9 upgrade guide: <https://capacitorjs.com/docs/updating/9-0>
+- MapLibre GL JS v5→v6 migration (ESM-only, `setWorkerUrl`, WebGL2 requirement,
+  `GPUInitializationError`): <https://maplibre.org/maplibre-gl-js/docs/guides/v5-to-v6-migration-guide/>
+- OpenFreeMap quick start: <https://openfreemap.org/quick_start/>
+- OpenFreeMap public instance/no-key terms: <https://github.com/hyperknot/openfreemap>
+- OSM attribution: <https://www.openstreetmap.org/copyright>
+- `android-actions/setup-android`: <https://github.com/android-actions/setup-android>
+- Android Gradle Plugin releases: <https://developer.android.com/build/releases/gradle-plugin>
+
+## Red / green evidence
+
+### Map integration tests (written first)
+
+Command:
+
+```sh
+pnpm --filter @runmon/client exec vitest run \
+  src/map/map-config.test.ts src/map/fixtures.test.ts \
+  src/map/MapView.test.tsx scripts/check-native-config.test.mjs
+```
+
+Red before the map helpers/view existed (all four files failed because the modules
+were absent; no tests executed):
+
+```text
+FAIL src/map/map-config.test.ts
+Error: Failed to resolve import "./map-config" from "src/map/map-config.test.ts".
+FAIL src/map/fixtures.test.ts
+Error: Failed to resolve import "./fixtures" from "src/map/fixtures.test.ts".
+Test Files 4 failed (4); Tests no tests
+exit 1
+```
+
+After implementing the helpers, fixtures, view, and guard, the focused suite went
+green (15 tests). The guard suite then exposed one real behavior mistake — the
+mixed-content rejection message did not contain the asserted "mixed content"
+wording — and the implementation message was corrected before the suite passed.
+No production behavior was written before its failing test.
+
+As a mutation check that the guard tests really exercise the guard, the
+`server.url` rejection branch was temporarily disabled (`if (false && ...)`) and
+the suite was rerun: three tests failed (`rejects a packaged development server
+URL`, `rejects a copied packaged config…`, `exits non-zero for an unsafe packaged
+fixture…`). The branch was restored and all six guard tests passed again. No
+mutation remains in the committed code.
+
+### Full suite
+
+```text
+Test Files  5 passed (5)
+Tests       26 passed (26)
+```
+
+Task 1's three shell assertions still pass; `App.test.tsx` adds map-section and
+attribution checks. `MapView.test.tsx` covers:
+
+1. synthetic line/start-marker installation and fit after style load;
+2. remote style failure → bundled plain background, route retained, retry shown;
+3. retry of the configured remote style from fallback;
+4. GPU constructor failure → visible alert/retry with the library still usable;
+5. WebGL context loss → retry rebuilds and disposes the old map;
+6. style reload reinstalls the latest track after a fixture switch;
+7. fallback after a fixture switch keeps the latest track;
+8. unmount disposes the map and listeners;
+9. StrictMode leaves exactly one live map.
+
+The native-config guard tests cover a valid packaged config, a dev `server.url`,
+`server.cleartext`, mixed content, manifest cleartext, an unsafe copied config on
+disk, missing generated files, and CLI exit codes for safe/unsafe fixtures. They
+exercise the generated-file path and exit behavior rather than asserting source
+text.
+
+## Commands and results
+
+| Command                                          | Result                                                                                                                                          |
+| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm format:check`                              | Pass                                                                                                                                            |
+| `pnpm lint`                                      | Pass; generated Android Web copies/build dirs narrowly excluded                                                                                 |
+| `pnpm typecheck`                                 | Pass; strict TypeScript                                                                                                                         |
+| `pnpm test`                                      | Pass; 26/26 tests in 5 files                                                                                                                    |
+| `pnpm build`                                     | Pass; Vite production build                                                                                                                     |
+| `pnpm check`                                     | Pass (exit 0); format → lint → typecheck → test → build                                                                                         |
+| `pnpm android:sync`                              | Pass; source config guard → `cap sync android` → generated config/manifest guard                                                                |
+| Generated packaged config inspection             | `dev.runmon.app`, `RunMon`, `webDir: dist`, no `server` block; manifest has no cleartext attribute                                              |
+| `pnpm android:build` on this host                | Exit 1 in preflight: "No Java runtime found" and "No Android SDK found" with actionable details                                                 |
+| `node scripts/preflight-android.mjs`             | Exit 1 with the same missing JDK/SDK messages                                                                                                   |
+| Browser check (headless Chrome `158.0.8127.108`) | Remote style/tiles rendered; both fixtures rendered; blocked network fell back; retry recovered; context loss and WebGL-disabled errors visible |
+| Local Gradle/native APK build                    | Not run; no JDK/SDK on this host                                                                                                                |
+
+Exact local preflight output:
+
+```text
+[android-preflight] Android build prerequisites are not satisfied:
+ - No Java runtime found. Install JDK 21 (for example Eclipse Temurin 21) and set JAVA_HOME, or use the JDK bundled with Android Studio.
+ - No Android SDK found. Set ANDROID_HOME or ANDROID_SDK_ROOT, or add sdk.dir to apps/client/android/local.properties.
+[android-preflight] CI uses Temurin JDK 21 and Android SDK 37; see docs/poc/android-map.md for the full procedure.
+```
+
+This is an intentional failure, not a successful build.
+
+## Browser observations
+
+Environment: macOS arm64 (Apple M4 Pro), Google Chrome `158.0.8127.108` headless
+(`--headless=new`), Vite production preview on `127.0.0.1:4174`, WebGL2 available.
+Reported renderer: `ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro,
+Unspecified Version)` — hardware-backed, not SwiftShader. This is desktop evidence
+only, not phone/WebView evidence.
+
+- Initial load: OpenFreeMap Liberty style and tiles loaded (six
+  `openfreemap` resource entries), no fallback/error status, map attribution
+  control visible (`MapLibre | OpenFreeMap © OpenMapTiles Data from OpenStreetMap`),
+  static attribution line visible, and the Import GPX entry present.
+- Mainland fixture: rendered around Beijing with the red synthetic line and yellow
+  start marker. Switching the select to Overseas refitted to Hyde Park, London,
+  with the same layers and updated fixture description.
+- Network failure: after the app had loaded, blocking
+  `tiles.openfreemap.org` and reloading produced the bundled plain background with
+  the route still visible, the fallback message, and the **Retry map tiles**
+  control. The library and import entry remained visible.
+- Recovery: unblocking and clicking retry re-requested the remote style, cleared
+  the fallback status, and rendered the vector map again.
+- Context loss: `WEBGL_lose_context.loseContext()` produced the visible
+  context-loss alert and retry control.
+- GPU failure: a separate headless Chrome run with `--disable-webgl
+--disable-webgl2` reported `webgl2: false`, showed the WebGL2/GPU error text and
+  retry button, and kept the library/Import GPX entry usable.
+- Two console 404s were favicon requests, not map/style failures.
+
+Coordinates/network conclusion: OpenFreeMap style and a sample vector tile
+responded with `access-control-allow-origin: *` from this host on 2026-12-08. This
+proves local CORS/reachability only. Mainland-China and overseas target-network
+availability and field alignment were **not** tested.
+
+## APK provenance and CI
+
+The Android job is `.github/workflows/ci.yml` → `Android debug APK`. It installs
+Temurin JDK 21 and Android SDK 37, runs `pnpm android:build`, SHA-256 hashes
+`apps/client/android/app/build/outputs/apk/debug/app-debug.apk`, and uploads the APK
+plus `apk-sha256.txt` as `runmon-android-debug-apk` (14-day retention).
+
+Final PR head, CI run, artifact link, filename, and hash: to be recorded after the
+worker PR's checks complete. No APK was produced locally. The artifact is an
+unsigned/debug internal build, not a release or deployment.
+
+## Manual device and region checks — pending
+
+Not performed; no device is available. See
+`docs/poc/android-map.md` for the full checklist. All items remain **pending**:
+
+- [ ] APK launch with no dev server; first launch in airplane mode.
+- [ ] Pan/zoom and coordinate alignment for mainland and overseas fixtures.
+- [ ] Mainland-China network reachability/style/tile loading and overseas network.
+- [ ] Device WebGL2 capability, GPU renderer record, context-loss recovery.
+- [ ] Lifecycle background/foreground/rotation without duplicate maps.
+- [ ] Live Reload over ADB reverse in debug only, then a clean normal sync/build.
+- [ ] Same app ID/signature normal upgrade.
+- [ ] Visible attribution on the device.
+
+## Limitations and non-claims
+
+- No local Java/Android SDK, so no local Gradle compilation or APK; CI is the
+  intended native-build evidence.
+- No phone: device, WebView, GPU, lifecycle, upgrade, and regional field checks are
+  not passed.
+- MapLibre is not accepted; ADR-006 remains Proposed.
+- Debug artifact only: no release signing, Play publishing, or deployment.
+- MapLibre v6 requires WebGL2; the app reports that limitation rather than
+  repairing it with a style swap.
+- The offline fallback is not offline map tiles or PWA offline installation.
+- Bundle size increased to ~1.30 MB minified JS (~366 KB gzip) plus a ~524 KB
+  MapLibre worker; device performance is unmeasured.
+- OpenFreeMap is a donation-funded public service with no SLA; mainland
+  availability is unverified, and switching providers requires updating
+  attribution and possibly CORS/token handling.
+- No GPX import, storage, replay, H3, fog, cities, Fit/integrations, game systems,
+  accounts, cloud sync, backup/restore, or location permissions were added.
+
+## Documentation, formatting, and repository hygiene
+
+- Generated Android Web copies, build outputs, `local.properties`, and the
+  generated Cordova module are Git-ignored; the Gradle wrapper JAR is committed.
+- ESLint/Prettier exclusions are limited to generated build/copy paths plus the
+  immutable task briefs and controller-owned execution ledgers. The Task 2 brief
+  was not modified; excluding it from formatting preserves that boundary.
+- No credentials, tokens, keystores, real GPS, or private data were added. The
+  synthetic fixtures are hand-authored and clearly labeled.
+- `pnpm-workspace.yaml` gained `minimumReleaseAgeExclude` entries for the three
+  exact Capacitor packages, matching pnpm's supply-chain policy behavior.
+
+## Commits and PR
+
+- Implementation commit: recorded in the Orca completion message.
+- Report/CI-link commit: recorded in the Orca completion message.
+- PR: recorded in the Orca completion message.
+
+The worker does not merge or approve the PR. Controller review and squash merge
+remain separate; a merge does not complete the pending device PoC or promote
+MapLibre.
