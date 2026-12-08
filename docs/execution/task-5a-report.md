@@ -115,6 +115,7 @@ The clock tests use a manual scheduler that stores frame callbacks, advances an 
 
 ## Delivery
 
-- Implementation commit: `TBD`
-- PR: `TBD`
-- Remote required checks: `TBD` (not run at report time)
+- Implementation commit: `f9e7dc9`
+- PR: https://github.com/stupidniao/run-mon/pull/5
+- Remote checks: run by the repository CI on the PR; see the PR checks tab. Local `pnpm check` passed after merging the latest `origin/main` (which was already an ancestor).
+- This report-update commit is pushed after the implementation commit; the PR contains the current head SHA and check results.
