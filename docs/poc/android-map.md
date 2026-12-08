@@ -4,14 +4,14 @@ Date: 2026-12-08. Scope: Task 2 engineering stage. Worker-owned record.
 
 ## Status
 
-| Area                                                | Status                                                                                                       |
-| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| Capacitor Android project and packaged Web assets   | Implemented; generated native sources committed, generated assets ignored                                    |
-| MapLibre synthetic-route PoC                        | Implemented; Web behavior covered by automated tests and a local headless-Chrome observation                 |
-| Debug APK                                           | Built by GitHub Actions run `48013460698` (`app-debug.apk`, SHA-256 `8cfb9c24…1703c`); see the Task 2 report |
-| Physical Android device, WebView, GPU, lifecycle    | **Pending** — no phone available for this stage                                                              |
-| Mainland-China / overseas target-network field test | **Pending** — one development host cannot establish regional availability                                    |
-| ADR-006 MapLibre promotion                          | **Proposed / physical-device PoC pending**                                                                   |
+| Area                                                | Status                                                                                                                             |
+| --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Capacitor Android project and packaged Web assets   | Implemented; generated native sources committed, generated assets ignored                                                          |
+| MapLibre synthetic-route PoC                        | Implemented; Web behavior covered by automated tests and a local headless-Chrome observation                                       |
+| Debug APK                                           | Built by GitHub Actions; debug-signed with the runner debug keystore, not release-signed; run/hash provenance in the Task 2 report |
+| Physical Android device, WebView, GPU, lifecycle    | **Pending** — no phone available for this stage                                                                                    |
+| Mainland-China / overseas target-network field test | **Pending** — one development host cannot establish regional availability                                                          |
+| ADR-006 MapLibre promotion                          | **Proposed / physical-device PoC pending**                                                                                         |
 
 Engineering delivery does not equal full Task 2 completion. The user explicitly deferred
 device acceptance and asked for an APK first; map rendering must eventually work for both
@@ -121,10 +121,12 @@ StrictMode's development double-mount leaves one live map instance.
 - `apps/client/src/map/offline-style.json` is a dependency-free, plain-color
   MapLibre style (`version: 8`, no sources, no glyphs, no sprite, one background
   layer). It is bundled into the app.
-- If the remote style fails before it finishes loading, MapLibre emits an error;
-  the view switches to the bundled style, keeps the synthetic route and marker,
-  and shows a non-blocking status with **Retry map tiles**. Retry re-requests the
-  configured remote style and can fall back again.
+- If the remote style fails, or a provider source/tile fails after the style has
+  loaded (for example offline panning), MapLibre emits an error; the view switches
+  to the bundled style, keeps the synthetic route and marker, and shows a
+  non-blocking status with **Retry map tiles**. Retry re-requests the configured
+  remote style and can fall back again. Errors received while already on the local
+  fallback are ignored so repeated tile failures cannot reset in a loop.
 - MapLibre v6 requires WebGL2. If the `Map` constructor fails with
   `GPUInitializationError`, the app shows a visible error and retry button and
   keeps the library and disabled GPX entry usable. Retrying cannot add GPU
@@ -171,7 +173,8 @@ Notes:
   the generated `android/app/src/main/assets/capacitor.config.json` plus the
   generated `AndroidManifest.xml` (post-sync). It rejects `server.url`,
   `server.cleartext: true`, non-HTTPS `server.androidScheme`, enabled
-  `android.allowMixedContent`, and `android:usesCleartextTraffic="true"`.
+  `android.allowMixedContent`, and `android:usesCleartextTraffic="true"` in either
+  XML quote style with optional whitespace.
 
 ## Build commands and CI
 
@@ -192,9 +195,13 @@ The GitHub Actions `Android debug APK` job installs Temurin JDK 21,
 uploads the APK plus hash file as the `runmon-android-debug-apk` artifact. Google's
 SDK repository names the API 37 platform package with a minor version
 (`platforms;android-37.0`), so the workflow installs that and the preflight accepts
-`android-37.x` platform directories. This is an internal debug artifact, not a
-signed release or deployment. Exact run, artifact, and hash values are recorded in
-the [Task 2 report](../execution/task-2-report.md).
+`android-37.x` platform directories. This is a **debug-signed** internal artifact
+(Android debug signing config with a runner-local keystore), not an unsigned
+artifact and not a release-signed build or deployment. Exact run, artifact, and hash
+values are recorded in the [Task 2 report](../execution/task-2-report.md). Because
+CI debug keystores are not stable or committed, later artifacts may use a different
+certificate, so normal same-signature upgrade between CI APKs and on a phone remains
+pending.
 
 Committed files include the Capacitor config, generated Android source, and the
 Gradle wrapper (including `gradle-wrapper.jar`). Generated Web copies, Gradle build
@@ -205,8 +212,8 @@ ignored.
 
 | Check                             | Result                                                                    |
 | --------------------------------- | ------------------------------------------------------------------------- |
-| Focused Vitest suite              | 15 tests pass (map helpers, fixtures, view behavior, native-config guard) |
-| Full `pnpm check`                 | Passes: format, lint, strict typecheck, 26 tests, production Web build    |
+| Focused Vitest suite              | 18 tests pass (map helpers, fixtures, view behavior, native-config guard) |
+| Full `pnpm check`                 | Passes: format, lint, strict typecheck, 29 tests, production Web build    |
 | `pnpm android:sync`               | Passes; validates source and generated packaged config/manifest           |
 | `pnpm android:build` on this host | Fails in preflight with "No Java runtime" and "No Android SDK" (expected) |
 | Local Gradle/native compilation   | Not run; no local JDK/SDK. CI Gradle build is the intended APK evidence   |
@@ -229,6 +236,12 @@ Observed:
   the plain local background with the synthetic route still visible, the
   non-blocking fallback message, and a working **Retry map tiles** control. The
   library and disabled Import GPX entry stayed visible.
+- Post-style provider failure: with cache disabled and the style JSON allowed
+  (`styles/liberty` returned HTTP 200; sprites also returned 200), blocking the
+  vector-source request `*://tiles.openfreemap.org/planet*` produced the same
+  fallback with the synthetic route/start marker retained and one map instance.
+  Unblocking and choosing **Retry map tiles** cleared the fallback and rendered the
+  vector map, with the source request then returning 200.
 - Losing the WebGL context through `WEBGL_lose_context` showed the context-loss
   error and retry control.
 - A separate headless Chrome run with WebGL disabled showed the WebGL2/GPU error,
@@ -258,7 +271,9 @@ marked passed from compilation, desktop Chrome, or CI alone.
 - [ ] **Pending** Live Reload over ADB reverse in a debug build only, and a clean
       normal build afterwards that contains no `server.url`/cleartext setting.
 - [ ] **Pending** Same-app-ID/same-signature debug upgrade behavior (install over
-      an existing debug install) and data/install stability.
+      an existing debug install) and data/install stability. The CI APK is
+      debug-signed with a runner-local keystore; certificate continuity between CI
+      runs is unverified.
 - [ ] **Pending** Visible attribution on the device.
 - [ ] **Pending** Record device model, Android version, WebView/Chrome version, and
       GPU capabilities for the eventual PoC decision.
@@ -267,8 +282,11 @@ marked passed from compilation, desktop Chrome, or CI alone.
 
 - No JDK, Android SDK, adb, or Android Studio on this development host; local
   Gradle APK compilation was not possible and is not claimed.
-- The CI APK is a debug artifact. No release signing, Play distribution, or
-  deployment is part of this task.
+- The CI APK is debug-signed by the Android debug signing config using a
+  runner-local debug keystore. It is not an unsigned release artifact and not
+  release-signed. No release signing, Play distribution, or deployment is part of
+  this task, and same-signature upgrade between CI artifacts or on a phone is
+  unverified.
 - MapLibre GL JS v6 requires WebGL2; devices/WebViews without it can show the map
   error only. The rest of the app remains usable.
 - Target-region field behavior and physical-device acceptance remain open; the

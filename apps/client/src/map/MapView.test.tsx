@@ -226,6 +226,74 @@ describe('MapView', () => {
     expect(screen.queryByText(/plain local background/i)).toBeNull();
   });
 
+  it('falls back when provider tiles fail after the remote style has loaded, keeping the route and retry', () => {
+    render(<MapView track={mainland.track} />);
+
+    fireStyleLoad();
+
+    expect(installedCoordinates()).toEqual(mainland.track);
+    expect(lastMap().styleCalls).toHaveLength(0);
+
+    act(() => {
+      lastMap().fire('error', {
+        error: new Error('Failed to load tile'),
+        sourceId: 'openmaptiles',
+        tile: { tileID: { z: 12, x: 3371, y: 1551 } },
+      });
+    });
+
+    expect(lastMap().styleCalls).toHaveLength(1);
+    expect(lastMap().styleCalls.at(-1)).not.toBe(MAP_STYLE_URL);
+    expect(screen.getByText(/plain local background/i)).toBeDefined();
+    expect(screen.getByRole('button', { name: /retry map tiles/i })).toBeDefined();
+    expect(maplibreMock.FakeMap.instances).toHaveLength(1);
+
+    fireStyleLoad();
+
+    expect(installedCoordinates()).toEqual(mainland.track);
+    expect(lastMap().layers.has(TRACK_START_LAYER_ID)).toBe(true);
+  });
+
+  it('ignores repeated provider errors while falling back and recovers through retry', () => {
+    render(<MapView track={mainland.track} />);
+
+    fireStyleLoad();
+
+    const providerError = {
+      error: new Error('Failed to load tile'),
+      sourceId: 'openmaptiles',
+      tile: { tileID: { z: 12, x: 3371, y: 1551 } },
+    };
+
+    act(() => {
+      lastMap().fire('error', providerError);
+      lastMap().fire('error', providerError);
+      lastMap().fire('error', providerError);
+    });
+
+    expect(lastMap().styleCalls).toHaveLength(1);
+    expect(screen.getByText(/plain local background/i)).toBeDefined();
+    expect(screen.queryByRole('alert')).toBeNull();
+
+    fireStyleLoad();
+    fireEvent.click(screen.getByRole('button', { name: /retry map tiles/i }));
+
+    expect(lastMap().styleCalls).toHaveLength(2);
+    expect(lastMap().styleCalls.at(-1)).toBe(MAP_STYLE_URL);
+
+    fireStyleLoad();
+
+    expect(screen.queryByText(/plain local background/i)).toBeNull();
+
+    act(() => {
+      lastMap().fire('error', providerError);
+    });
+
+    expect(lastMap().styleCalls).toHaveLength(3);
+    expect(screen.getByText(/plain local background/i)).toBeDefined();
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
   it('shows an accessible retry when GPU initialization fails and keeps the library usable', () => {
     maplibreMock.FakeMap.nextConstructorError = new maplibreMock.GPUInitializationError();
 
@@ -305,10 +373,15 @@ describe('MapView', () => {
     expect(map.listenerCount('style.load')).toBe(0);
 
     act(() => {
-      map.fire('error', { error: new Error('late error from a disposed map') });
+      map.fire('error', {
+        error: new Error('late tile error from a disposed map'),
+        sourceId: 'openmaptiles',
+        tile: { tileID: { z: 12, x: 3371, y: 1551 } },
+      });
     });
 
     expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.queryByText(/plain local background/i)).toBeNull();
   });
 
   it('leaves exactly one live map instance under React StrictMode', () => {

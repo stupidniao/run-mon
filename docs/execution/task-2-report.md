@@ -34,6 +34,13 @@ both the actual Task 2 state and the global Tasks 2–7 authorization remain vis
 That merge commit and its post-merge CI run are recorded in the Orca completion
 message; no sibling Task 3–7 implementation is included in this PR.
 
+Controller review then requested two bounded fixes: post-style provider source/tile
+failures must fall back visibly instead of staying falsely ready, and the packaged
+Manifest guard must reject cleartext enablement with either XML quote style. Both
+were implemented with red/green regressions and a browser source-failure check; the
+debug-signing wording was also corrected. Post-fix head/CI/APK values are recorded in
+the Orca completion message and PR checks.
+
 Not delivered or not verified: physical-device install/launch, Android WebView/GPU
 behavior, lifecycle, same-signature upgrade, mainland/overseas field network and
 coordinate alignment. No local Gradle/native compilation was possible because this
@@ -52,8 +59,11 @@ pending`; full Task 2 is not complete.
 - **Map PoC.** `apps/client/src/map/MapView.tsx` keeps the public entry
   `MapView({ track })` with `[longitude, latitude]` WGS84 pairs. It renders a
   GeoJSON synthetic line and an original plain circle start marker, fits the
-  route, and reinstalls sources/layers after style changes. MapLibre `6.21.0` is
-  loaded as ESM with the Vite worker URL setup required by v6.
+  route, and reinstalls sources/layers after style changes. It also falls back to
+  the bundled style on provider source/tile errors after the remote style has
+  loaded (including offline panning), ignores repeated errors while already on the
+  fallback, and recovers through the retry action. MapLibre `6.21.0` is loaded as
+  ESM with the Vite worker URL setup required by v6.
 - **Configurable provider/style.** Default style is no-key OpenFreeMap Liberty;
   `VITE_MAP_STYLE_URL` overrides it from ignored local configuration. Visible
   OpenStreetMap/OpenFreeMap/MapLibre attribution is always rendered; the style's
@@ -72,7 +82,7 @@ pending`; full Task 2 is not complete.
   the evaluated source config (pre-sync via `cap config --json`) and the generated
   packaged `capacitor.config.json` + `AndroidManifest.xml` (post-sync, rejecting
   `server.url`, cleartext, non-HTTPS scheme, mixed content, and
-  `usesCleartextTraffic`). `preflight-android.mjs` checks Node 24+, Java 21+, the
+  `usesCleartextTraffic` regardless of single/double quotes or whitespace). `preflight-android.mjs` checks Node 24+, Java 21+, the
   Android SDK platform/build-tools, and the Gradle wrapper with actionable errors.
   Root scripts: `pnpm android:sync` and `pnpm android:build`; client adds
   `dev:live` on explicit port 5174.
@@ -139,7 +149,7 @@ exit 1
 ```
 
 After implementing the helpers, fixtures, view, and guard, the focused suite went
-green (15 tests). The guard suite then exposed one real behavior mistake — the
+green (15 tests at that point; 18 focused tests after the review fixes). The guard suite then exposed one real behavior mistake — the
 mixed-content rejection message did not contain the asserted "mixed content"
 wording — and the implementation message was corrected before the suite passed.
 No production behavior was written before its failing test.
@@ -151,11 +161,51 @@ URL`, `rejects a copied packaged config…`, `exits non-zero for an unsafe packa
 fixture…`). The branch was restored and all six guard tests passed again. No
 mutation remains in the committed code.
 
+### Controller review regressions
+
+Red for the post-style provider failure (two new tests failed because an error after
+`style.load` was ignored and no fallback style was requested):
+
+```text
+FAIL src/map/MapView.test.tsx > falls back when provider tiles fail after the remote style has loaded...
+AssertionError: expected [] to have a length of 1 but got +0
+FAIL src/map/MapView.test.tsx > ignores repeated provider errors while falling back and recovers through retry
+Tests  2 failed | 9 passed (11)
+```
+
+Green after implementing the shared remote/failure path (fallback on style, source,
+or tile errors while remote; ignored while already offline; retry recovery):
+
+```text
+Test Files  2 passed (2)
+Tests       18 passed (18)   # MapView 11 + native-config guard 7
+```
+
+Red for the single-quoted Manifest (validator accepted it):
+
+```text
+FAIL scripts/check-native-config.test.mjs > rejects single-quoted or spaced cleartext enablement...
+AssertionError: expected '' to match /usesCleartextTraffic/
+Tests  1 failed | 6 passed (7)
+```
+
+Green after accepting either XML quote style with optional whitespace:
+
+```text
+Test Files  1 passed (1)
+Tests       7 passed (7)
+```
+
+The native-config regression exercises the pure validator, `checkPackagedConfig`
+with a safe JSON config plus unsafe single-quoted Manifest on disk, and the CLI exit
+status. The MapView regression asserts the fallback style, retained route, one map
+instance, repeated-error suppression, retry recovery, and disposed-map silence.
+
 ### Full suite
 
 ```text
 Test Files  5 passed (5)
-Tests       26 passed (26)
+Tests       29 passed (29)
 ```
 
 Task 1's three shell assertions still pass; `App.test.tsx` adds map-section and
@@ -184,7 +234,7 @@ text.
 | `pnpm format:check`                              | Pass                                                                                                                                            |
 | `pnpm lint`                                      | Pass; generated Android Web copies/build dirs narrowly excluded                                                                                 |
 | `pnpm typecheck`                                 | Pass; strict TypeScript                                                                                                                         |
-| `pnpm test`                                      | Pass; 26/26 tests in 5 files                                                                                                                    |
+| `pnpm test`                                      | Pass; 29/29 tests in 5 files after the review fixes                                                                                             |
 | `pnpm build`                                     | Pass; Vite production build                                                                                                                     |
 | `pnpm check`                                     | Pass (exit 0); format → lint → typecheck → test → build                                                                                         |
 | `pnpm android:sync`                              | Pass; source config guard → `cap sync android` → generated config/manifest guard                                                                |
@@ -193,9 +243,11 @@ text.
 | `node scripts/preflight-android.mjs`             | Exit 1 with the same missing JDK/SDK messages                                                                                                   |
 | Browser check (headless Chrome `158.0.8127.108`) | Remote style/tiles rendered; both fixtures rendered; blocked network fell back; retry recovered; context loss and WebGL-disabled errors visible |
 | Local Gradle/native APK build                    | Not run; no JDK/SDK on this host                                                                                                                |
-| Clean-source frozen install + `pnpm check`       | Pass in a temporary `git archive HEAD` checkout (no `node_modules`/`dist`); install and 26/26 tests succeeded                                   |
+| Clean-source frozen install + `pnpm check`       | Pass in a temporary `git archive HEAD` checkout (no `node_modules`/`dist`); install and 26/26 tests succeeded at that pre-review point          |
 | Clean-source `pnpm android:sync`                 | Pass in the same checkout; generated config/assets inspected and matched the guard                                                              |
 | GitHub Actions CI (head `e0633ca`)               | Web quality checks pass; Android debug APK job passes; APK artifact downloaded and inspected                                                    |
+| Post-review focused regressions                  | 18/18 focused tests pass (MapView 11 + native-config guard 7)                                                                                   |
+| Post-review full `pnpm check`                    | Pass; 29/29 tests in 5 files                                                                                                                    |
 
 Exact local preflight output:
 
@@ -227,6 +279,14 @@ only, not phone/WebView evidence.
   `tiles.openfreemap.org` and reloading produced the bundled plain background with
   the route still visible, the fallback message, and the **Retry map tiles**
   control. The library and import entry remained visible.
+- Post-style/source failure (review regression): with cache disabled and the style
+  JSON allowed (`styles/liberty` returned HTTP 200, sprites also returned 200),
+  blocking the vector-source request `*://tiles.openfreemap.org/planet*` produced
+  the same non-blocking fallback, retained the synthetic route and start marker,
+  and left one map instance. Unblocking and clicking **Retry map tiles** cleared
+  the fallback and rendered the vector map; the source request then returned 200.
+  This is the missing post-style provider-failure browser evidence; it remains
+  desktop evidence, not phone evidence.
 - Recovery: unblocking and clicking retry re-requested the remote style, cleared
   the fallback status, and rendered the vector map again.
 - Context loss: `WEBGL_lose_context.loseContext()` produced the visible
@@ -271,8 +331,9 @@ The downloaded artifact was inspected locally: the APK contains
 `assets/capacitor.config.json` with `appId: dev.runmon.app`, `appName: RunMon`,
 `webDir: dist`, `android.allowMixedContent: false`, and **no `server` block**; it
 contains the bundled `assets/public/index.html`, MapLibre worker, and production
-assets. No APK was produced locally. The artifact is an unsigned/debug internal
-build, not a release or deployment. The report-only follow-up commit re-runs the
+assets. No APK was produced locally. The artifact is a **debug-signed** internal
+build (Android debug signing config), not an unsigned artifact and not a release or
+deployment. The report-only follow-up commit re-runs the
 same workflow; the final head and its run/artifact/hash are reported through Orca
 and the PR checks.
 
@@ -287,7 +348,8 @@ Not performed; no device is available. See
 - [ ] Device WebGL2 capability, GPU renderer record, context-loss recovery.
 - [ ] Lifecycle background/foreground/rotation without duplicate maps.
 - [ ] Live Reload over ADB reverse in debug only, then a clean normal sync/build.
-- [ ] Same app ID/signature normal upgrade.
+- [ ] Same app ID/signature normal upgrade, including whether a later CI debug APK
+      can replace an earlier CI debug APK (debug keystore continuity unverified).
 - [ ] Visible attribution on the device.
 
 ## Limitations and non-claims
@@ -297,7 +359,9 @@ Not performed; no device is available. See
 - No phone: device, WebView, GPU, lifecycle, upgrade, and regional field checks are
   not passed.
 - MapLibre is not accepted; ADR-006 remains Proposed.
-- Debug artifact only: no release signing, Play publishing, or deployment.
+- Debug-signed artifact only, using a runner-local debug keystore; no release
+  signing, Play publishing, or deployment. CI debug certificate continuity and
+  same-signature upgrade are unverified.
 - MapLibre v6 requires WebGL2; the app reports that limitation rather than
   repairing it with a style swap.
 - The offline fallback is not offline map tiles or PWA offline installation.

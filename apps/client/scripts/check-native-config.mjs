@@ -93,7 +93,7 @@ export function validateAndroidManifest(manifest, { label = 'AndroidManifest.xml
   }
 
   const issues = [];
-  const cleartext = /android:usesCleartextTraffic\s*=\s*"true"/i;
+  const cleartext = /android:usesCleartextTraffic\s*=\s*(?:"\s*true\s*"|'\s*true\s*')/i;
 
   if (cleartext.test(manifest)) {
     issues.push(

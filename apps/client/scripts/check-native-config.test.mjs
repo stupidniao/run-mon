@@ -98,6 +98,33 @@ describe('native config guard', () => {
     ).toMatch(/usesCleartextTraffic/);
   });
 
+  it('rejects single-quoted or spaced cleartext enablement through the packaged check and CLI', () => {
+    const unsafeManifests = [
+      `<manifest><application android:usesCleartextTraffic='true' /></manifest>`,
+      `<manifest><application android:usesCleartextTraffic = 'true' /></manifest>`,
+      `<manifest><application android:usesCleartextTraffic= 'TRUE' /></manifest>`,
+    ];
+
+    for (const manifest of unsafeManifests) {
+      expect(validateAndroidManifest(manifest).join('\n')).toMatch(/usesCleartextTraffic/);
+    }
+
+    const unsafe = writeFixtureFiles(safeConfig, unsafeManifests[0]);
+    const packaged = checkPackagedConfig({
+      configPath: unsafe.configPath,
+      manifestPath: unsafe.manifestPath,
+    });
+
+    expect(packaged.ok).toBe(false);
+    expect(packaged.issues.join('\n')).toContain(unsafe.manifestPath);
+    expect(packaged.issues.join('\n')).toMatch(/usesCleartextTraffic/);
+
+    const cliRun = runCli(['--config', unsafe.configPath, '--manifest', unsafe.manifestPath]);
+
+    expect(cliRun.status).toBe(1);
+    expect(cliRun.output).toMatch(/usesCleartextTraffic/);
+  });
+
   it('rejects a copied packaged config that still contains live reload settings', () => {
     const unsafeConfig = {
       ...safeConfig,

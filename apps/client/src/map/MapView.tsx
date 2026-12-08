@@ -30,6 +30,41 @@ type MapStatus =
 
 const LOCAL_FALLBACK_STYLE = offlineStyle as unknown as StyleSpecification;
 
+interface MapLibreErrorLike {
+  readonly error?: { readonly message?: unknown };
+  readonly sourceId?: unknown;
+  readonly tile?: unknown;
+}
+
+/**
+ * A provider failure is either a style that never finished loading or a
+ * source/tile error after the style loaded. Once the local fallback is active,
+ * later errors are ignored so repeated tile failures cannot reset in a loop.
+ */
+function isProviderFailure(event: unknown, styleReady: boolean): boolean {
+  if (!styleReady) {
+    return true;
+  }
+
+  if (!event || typeof event !== 'object') {
+    return false;
+  }
+
+  const { error, sourceId, tile } = event as MapLibreErrorLike;
+
+  if (typeof sourceId === 'string' && sourceId.length > 0) {
+    return true;
+  }
+
+  if (tile) {
+    return true;
+  }
+
+  const message = error?.message;
+
+  return typeof message === 'string' && /style|tile|source|network|fetch|load/i.test(message);
+}
+
 const ERROR_MESSAGES: Record<Extract<MapStatus, { kind: 'error' }>['reason'], string> = {
   gpu: 'The map engine could not start because WebGL2 is unavailable on this device or WebView. Retrying will not add GPU support; the rest of RunMon still works.',
   context:
@@ -154,24 +189,27 @@ export function MapView({ track }: MapViewProps): JSX.Element {
       setStatus(modeRef.current === 'remote' ? { kind: 'ready' } : { kind: 'fallback' });
     };
 
-    const handleMapError = () => {
+    const handleMapError = (event: unknown) => {
       if (!map || disposed) {
         return;
       }
 
-      // A remote style that never finished loading cannot be retried in place
-      // with the same camera state reliably. Switch to the bundled plain style
-      // and keep the synthetic track visible.
-      if (modeRef.current === 'remote' && !styleReadyRef.current) {
-        modeRef.current = 'offline';
-        styleReadyRef.current = false;
+      // Errors while already on the local fallback (including repeated tile
+      // failures and late events) are not destructive transitions.
+      if (modeRef.current !== 'remote' || !isProviderFailure(event, styleReadyRef.current)) {
+        return;
+      }
 
-        try {
-          map.setStyle(LOCAL_FALLBACK_STYLE);
-          setStatus({ kind: 'fallback' });
-        } catch {
-          setStatus({ kind: 'error', reason: 'unknown' });
-        }
+      // A remote style or its tile sources failed. Switch to the bundled plain
+      // style once and keep the synthetic track visible with a retry action.
+      modeRef.current = 'offline';
+      styleReadyRef.current = false;
+
+      try {
+        map.setStyle(LOCAL_FALLBACK_STYLE);
+        setStatus({ kind: 'fallback' });
+      } catch {
+        setStatus({ kind: 'error', reason: 'unknown' });
       }
     };
 
