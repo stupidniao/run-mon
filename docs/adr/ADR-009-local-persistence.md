@@ -1,11 +1,13 @@
 # ADR-009: Local activity persistence
 
-- Status: **Web adapter accepted; native adapter and device durability pending**
+- Status: **Web adapter accepted; native adapter engineering implemented, device durability pending**
 - Date: 2026-12-08
 - Decision owners: controller (review/acceptance), DeepSeek Harness worker (implementation evidence)
 - Related: [V1 replay design](../superpowers/specs/2026-12-07-v1-replay-design.md),
   [technical decision](../TECH_DECISION.md), [Web storage PoC record](../poc/storage.md),
-  [Task 4A brief](../tasks/task-04a-web-storage.md)
+  [Task 4A brief](../tasks/task-04a-web-storage.md),
+  [Task 4B brief](../tasks/task-04b-native-storage.md),
+  [Task 4B report](../execution/task-4b-report.md)
 
 ## Context
 
@@ -18,12 +20,14 @@ must not leave a partial activity, and a duplicate must not overwrite the
 original.
 
 The V1 design splits the repository port from platform adapters: IndexedDB/Dexie
-on the Web and an evaluated SQLite plugin on Android. Task 4A covers the Web half.
-No Android device is available yet, so this ADR records a candidate Web decision
-and keeps the native decision open. It is **not** an accepted native-persistence
-decision and must not be cited as evidence that Android durability works.
+on the Web and an evaluated SQLite plugin on Android. Task 4A delivered and
+accepted the Web half. Task 4B now implements the native adapter, platform
+factory, and a debug-only native contract harness. No Android phone is available,
+so this ADR records the accepted Web decision and keeps the native durability
+decision open. It is **not** an accepted native-persistence decision and must not
+be cited as evidence that Android durability works.
 
-## Decision (candidate, Web)
+## Decision (accepted, Web)
 
 Use a database-independent `ActivityRepository` port in `@runmon/core` and a
 Dexie `4.4.7`/IndexedDB adapter in `@runmon/storage`, behind
@@ -56,10 +60,63 @@ Dexie `4.4.7`/IndexedDB adapter in `@runmon/storage`, behind
   injection and read instrumentation live in the separately exported
   `@runmon/storage/test-harness`; the normal production entry does not expose
   them.
-- Native persistence (SQLite plugin selection, bridge cost, forced termination,
-  and APK-upgrade behavior) remains a separate Task 4B decision. The same core
-  port and shared contract are the intended reuse surface, not an assumption that
-  Web behavior transfers to Android.
+- Native persistence uses the same core port and shared contract. Task 4B's
+  plugin selection, SQLite schema, and Android build evidence are recorded in the
+  native section below; device durability remains a separate open gate.
+
+## Native adapter (Task 4B engineering, not accepted)
+
+Task 4B selects `@capacitor-community/sqlite` `8.1.1` for Android. Upstream
+evidence at selection time:
+
+- `8.1.1` is the latest published release (2026-08-06) and the package is actively
+  maintained: <https://www.npmjs.com/package/@capacitor-community/sqlite> and
+  <https://github.com/capacitor-community/sqlite/releases/tag/v8.1.1>.
+- The maintainers' Capacitor 9 support issue (`#716`) states that version 8 already
+  works with Capacitor 9 because the plugin does not use the APIs Capacitor 9
+  removed; Capacitor may only print a plugin-major warning:
+  <https://github.com/capacitor-community/sqlite/issues/716>.
+- Capacitor 9 support is merged on the plugin's master branch (PR `#722`), but the
+  `9.0.0` release PR (`#718`) is still open. Task 4B therefore pins the published
+  `8.1.1` rather than an unreleased `9.0.0`:
+  <https://github.com/capacitor-community/sqlite/pull/722> and
+  <https://github.com/capacitor-community/sqlite/pull/718>.
+
+The adapter is split so the production Web entry never imports the plugin:
+
+- `createPlatformRepository` selects Dexie for Web and the Capacitor SQLite
+  factory for Android. An Android build without `VITE_STORAGE_TARGET=native`, a
+  native bundle running on Web, and unsupported platforms all throw instead of
+  silently choosing another store.
+- SQLite schema version 2 mirrors the accepted logical model: `activities`,
+  `raw_files`, `track_segments`, and 1,000-point `track_chunks`. The `sha256`
+  column is `UNIQUE` in SQLite; listing uses `ORDER BY import_order, id`.
+- Raw bytes are stored as base64 text inside `raw_files`; there is no external
+  raw-file directory. Points are JSON text in bounded chunks. This avoids
+  platform-specific BLOB encodings over the Capacitor bridge while keeping all
+  owned data in the database.
+- Each insert/delete runs in one plugin transaction with explicit
+  `beginTransaction`/`commitTransaction`/`rollbackTransaction`; every statement is
+  executed with the plugin's automatic transaction disabled. A process-level
+  per-database queue serializes operations because the plugin exposes one
+  read/write connection per database name, and the unique constraint remains the
+  database-level duplicate safeguard.
+- Schema version 1 is a pre-release fixture with inline points and no
+  `import_order`. The upgrade rebuilds the current tables, preserves metadata/raw
+  bytes/source segment order, creates 1,000-point chunks, and records the version
+  in a `runmon_meta` row. A newer unknown version is rejected rather than opened.
+- `@runmon/storage/native` exposes only the production Capacitor factory;
+  `@runmon/storage/native-harness` exposes the debug contract harness. The
+  isolated `dist-contract` Vite entry is the only place that imports the harness.
+  `apps/client/scripts/check-storage-harness.mjs` rejects harness, failure
+  injection, or plugin markers in normal Web assets and rejects harness markers in
+  the packaged Android assets.
+
+This is engineering implementation, not native acceptance. The plugin remains a
+Capacitor 8-era release and the debug APK is debug-signed; a minified release
+build, physical-device force-stop, same-signature APK upgrade, and bridge
+performance are still unobserved. The debug contract APK is not a normal product
+artifact and the harness is not reachable from the Web or Android product entry.
 
 ## Consequences
 
@@ -72,8 +129,10 @@ Positive:
   injection.
 - `list` avoids loading raw/point data, so a library view does not pay the track
   read cost.
-- The contract and harness are reusable by the future SQLite adapter without
-  importing Vitest or Dexie.
+- The same contract now passes against Dexie and SQLite without importing Vitest
+  or a database implementation into the contract itself.
+- The native adapter keeps raw bytes and normalized chunks inside SQLite, with an
+  explicit transaction boundary and database-level unique hash.
 
 Negative and risks:
 
@@ -88,7 +147,11 @@ Negative and risks:
 - The 1,000-point chunk size is a starting point; write/read performance at
   10,000/100,000 points and on Android is unmeasured.
 - The version 1 migration is fixture-only; there is no shipped upgrade history to
-  validate yet.
+  validate yet. The SQLite migration was exercised against Node SQLite and the
+  Android debug build, but not on a device.
+- The native plugin packages SQLCipher (even for unencrypted databases), so export
+  classification/licence review remains part of release readiness. The debug APK
+  is debug-signed and release minification was not tested.
 - A database-name change or user data clearing deletes the library. There is no
   backup/restore feature in V1.
 
@@ -106,24 +169,35 @@ Negative and risks:
 
 ## Evidence
 
-- Unit: `pnpm --filter @runmon/storage test` — 8 tests pass under fake IndexedDB;
-  the shared contract reports 7/7 scenarios with zero failures.
+- Unit: `pnpm --filter @runmon/storage test` — 20 tests pass (8 Dexie/fake
+  IndexedDB, 9 SQLite adapter against Node 24 `node:sqlite`, 3 Capacitor plugin
+  boundary); the shared contract reports 7/7 scenarios against both adapters with
+  zero failures.
 - Actual browser: `pnpm --filter @runmon/storage test:browser` — Chrome
   `158.0.8127.108`, shared contract 7/7, byte/segment persistence after a browser
   restart, schema version 2, no page errors.
-- Full workspace: `pnpm check` passes (format, lint, typecheck, 215 tests,
-  production Web build).
+- Full workspace: `pnpm check` passes (format, lint, typecheck, 243 tests,
+  production Web build, storage guard).
 - Failure injection, list-read instrumentation, chunk-size assertions, unique
   index, delete/rollback store counts, and legacy migration boundaries are covered
-  by the package tests.
-- No Android device, SQLite plugin, forced-termination, or APK-upgrade evidence
-  exists yet.
+  by the package tests, including the SQLite adapter against Node 24's built-in
+  SQLite. Node SQLite is not Android evidence.
+- Local Android debug build on 2026-12-08: Gradle `9.8.2`, JDK `21.0.13.1`,
+  compileSdk `37`, plugin `8.1.1`; debug APK built with `libsqlcipher.so` packaged
+  and the plugin registered in `assets/capacitor.plugins.json`. The packaged
+  assets pass the storage guard.
+- No Android phone or working emulator was available. The emulator attempt failed
+  in this environment with QEMU `mprotect ... Permission denied`; no native
+  contract result, forced-termination, same-signature upgrade, or bridge benchmark
+  exists yet. Those are review limitations, not passes.
 
 ## Promotion criteria
 
 The Web repository port and Dexie adapter were accepted after controller review
-and merge of PR #8 (`a309b17`). The native persistence decision remains open until
-Task 4B and device work provide:
+and merge of PR #8 (`a309b17`). Task 4B now provides engineering evidence for the
+first native criterion (an evaluated, maintained plugin with a schema, adapter,
+tests, and a successful Android package build). The native durability decision
+remains open until device work provides:
 
 1. an evaluated, maintained SQLite plugin with compatible WebView packaging;
 2. the shared contract passing against real SQLite on a physical Android device;
