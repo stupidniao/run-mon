@@ -89,5 +89,7 @@ The pilot exercised Orca dispatch, DeepSeek implementation, controller review, a
 - [Web storage PoC](docs/poc/storage.md)
 - [ADR-009: Local activity persistence (proposed)](docs/adr/ADR-009-local-persistence.md)
 - [Task 4A implementation report](docs/execution/task-4a-report.md)
+- [Task 4B execution record](docs/execution/task-4b-native-storage.md)
+- [Task 4A controller review](docs/reviews/2026-12-08-task-4a-review.md)
 - [V1 parallel execution, task registry and gates](docs/execution/v1-parallel-plan.md)
 - [Shared parallel worker rules](docs/tasks/parallel-worker-rules.md)
