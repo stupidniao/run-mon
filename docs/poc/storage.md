@@ -322,6 +322,12 @@ Observed locally on 2026-12-08:
   `com.getcapacitor.community.database.sqlite.CapacitorSQLitePlugin`.
 - Normal packaged assets pass the native storage guard; the contract APK builds
   separately with the harness marker.
+- Remote CI run
+  [48026487627](https://github.com/stupidniao/run-mon/actions/runs/48026487627)
+  passed both jobs: Web checks + contract bundle, and the real Android debug build
+  - packaged-asset guard + debug contract APK. Artifacts include
+    `runmon-android-debug-apk` (SHA-256 `d9dc0a3...`) and
+    `runmon-native-storage-contract-apk` (SHA-256 `ecdf333...`).
 
 ### Native limitations
 

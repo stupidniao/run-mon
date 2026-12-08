@@ -1,14 +1,17 @@
 # Task 4B report — SQLite adapter and native contract harness
 
-- Status: engineering implemented; controller review and PR merge pending. Native
-  durability (physical device) remains pending and is not claimed by this report.
+- Status: engineering implemented; PR [#11](https://github.com/stupidniao/run-mon/pull/11)
+  CI passed at head `70833182454c95798f9eb253a63497f28d759aa3`; controller
+  review and merge pending. Native durability (physical device) remains pending
+  and is not claimed by this report.
 - Worker branch: `stupidniao/runmon-task-4b-native-storage`
 - Dispatch baseline: `04360bd1946a401228223bc8125154700ab81b7f` (`docs: record Task 4A acceptance and prepare Task 4B`)
 - Report date: 2026-12-08
 - Toolchain: Node `24.23.0`, pnpm `11.9.0`, Temurin JDK `21.0.13.1`, Android SDK
   platform `37.0`, build-tools `37.0.0`, Gradle `9.8.2`
-- PR: pending at this commit; final PR head/CI links are reported through Orca and
-  recorded after CI runs.
+- PR: [#11](https://github.com/stupidniao/run-mon/pull/11) targeting `main`.
+- CI run: [48026487627](https://github.com/stupidniao/run-mon/actions/runs/48026487627)
+  (success at head `70833182454c95798f9eb253a63497f28d759aa3`).
 
 ## Delivered scope
 
@@ -181,6 +184,29 @@ The debug contract APK was built separately with `android:contract:build`:
 - The normal APK and contract APK have different hashes. The contract APK is a
   debug-only artifact and is not the product APK.
 
+## CI and APK artifacts (remote)
+
+The PR-head CI run succeeded:
+
+- [Web quality checks job](https://github.com/stupidniao/run-mon/actions/runs/48026487627/job/147340340083):
+  `pnpm check`, Web storage guard clean, and the isolated contract bundle built
+  with seven marker kinds.
+- [Android debug APK job](https://github.com/stupidniao/run-mon/actions/runs/48026487627/job/147340340944):
+  real Gradle `assembleDebug` succeeded, packaged assets passed the native storage
+  guard, and the debug contract APK built.
+
+Remote artifacts from run [48026487627](https://github.com/stupidniao/run-mon/actions/runs/48026487627):
+
+| Artifact                             | Size             | SHA-256 / evidence                                                                |
+| ------------------------------------ | ---------------- | --------------------------------------------------------------------------------- |
+| `runmon-android-debug-apk`           | 10,076,543 bytes | `d9dc0a3298466a276a2dc0e2afc4e7d8313a1fe60fb3d44f44a0d55ab52b5728` (debug APK)    |
+| `runmon-native-storage-contract-apk` | 9,591,892 bytes  | `ecdf3336c88b17463a3522d6ce86abb26d459c4b803842bd0193189fcb674cbe` (contract APK) |
+| `runmon-native-storage-contract`     | 118,131 bytes    | `dist-contract` bundle, guard reports harness + plugin present                    |
+
+The CI debug APK is debug-signed and is not a release. The contract APK is also
+debug-only and contains the harness; it is separate from the normal APK. Neither
+artifact is a physical-device pass.
+
 ## Native contract execution
 
 Not passed. A physical phone is unavailable. I installed an Android 37 ARM64
@@ -244,9 +270,9 @@ Results:
   1,000-point chunk size is not tuned.
 - The app product entry does not yet call `createPlatformRepository`; Task 6 owns
   import/library wiring. The factory is wired and tested, not product-integrated.
-- No CI/APK/PR links are recorded in this file yet because this is the report
-  commit; the final head and CI evidence are reported through Orca after the PR
-  checks complete.
+- The CI run and artifacts above are build/run evidence only. The native contract
+  has not executed on a device/emulator, so none of the device durability gates
+  are recorded as passed.
 
 ## Files
 

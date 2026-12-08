@@ -186,6 +186,11 @@ Negative and risks:
   compileSdk `37`, plugin `8.1.1`; debug APK built with `libsqlcipher.so` packaged
   and the plugin registered in `assets/capacitor.plugins.json`. The packaged
   assets pass the storage guard.
+- Remote CI run
+  [48026487627](https://github.com/stupidniao/run-mon/actions/runs/48026487627)
+  passed Web checks and the Android debug build, uploaded the normal debug APK
+  (`d9dc0a3...`) and the debug contract APK (`ecdf333...`), and the packaged-asset
+  guard was clean.
 - No Android phone or working emulator was available. The emulator attempt failed
   in this environment with QEMU `mprotect ... Permission denied`; no native
   contract result, forced-termination, same-signature upgrade, or bridge benchmark
