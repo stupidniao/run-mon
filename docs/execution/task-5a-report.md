@@ -5,7 +5,7 @@
 - Date: 2026-12-08
 - Branch: `stupidniao/runmon-task-5a-playback`
 - Dispatch baseline: `1f2f82c` (`docs: orchestrate remaining V1 tasks with gated DeepSeek workers`)
-- Status: implementation and local checks complete; controller review, PR merge, and Task 6 integration pending
+- Status: controller review fixes applied and local checks complete; re-review, PR merge, and Task 6 integration pending
 
 ## Scope delivered
 
@@ -71,9 +71,9 @@ type ReplayControlsProps = {
 - `getSnapshot()` and `onChange` receive fresh snapshot objects, so caller mutation cannot corrupt internal state.
 - Playback advances from elapsed scheduler time (`timestamp - anchor`), not absolute timestamps. At exactly the duration the snapshot becomes `{ progress: 1, status: 'ended' }` and no further frame is scheduled.
 - Play from ended restarts at `0`; repeated play keeps a single pending frame.
-- Pause freezes the latest elapsed progress. Seek while playing reanchors the clock without creating a second frame.
-- `beginSeek` freezes playback and remembers whether it was playing. Seek previews while frozen. `endSeek` resumes only when the gesture began while playing and progress is below `1`; progress `1` ends.
-- Manual pause or `background` during a seek clears resume intent. Play during an active seek records intent and schedules only after `endSeek`. Repeated `beginSeek`/`endSeek` calls do not duplicate work or emissions.
+- `pause`, `beginSeek`, and `background` compute progress from the playing anchor at `scheduler.now()` before cancelling the next frame, so elapsed time between delivered frames is not lost. Reaching the duration during that gap ends playback instead of producing a paused snapshot at `1`.
+- Seek while playing reanchors the clock without creating a second frame. `beginSeek` records whether playback was still playing after that between-frame freeze; `endSeek` resumes only for a recorded playing gesture whose final progress is below `1`.
+- A playing seek gesture may preview `1` (shown as ended) and then move back; touching the end does not itself erase the original play intent. Only a final progress of `1`, explicit `pause`, `background`, or `dispose` prevents the expected resume. Manual pause or background during a seek clears that intent, and play during an active seek schedules only after `endSeek`. Repeated `beginSeek`/`endSeek` calls do not duplicate work or emissions.
 - `background` pauses and clears resume intent; there is no automatic foreground resume. Foreground policy remains with Task 6.
 - `dispose` cancels the pending frame, suppresses late callbacks with a generation token, and turns every subsequent method into a no-op. A playing snapshot becomes paused on disposal without a final emission; an ended snapshot stays ended. Repeated disposal is harmless.
 - Late callbacks delivered after cancellation or disposal cannot emit or advance progress.
@@ -93,21 +93,23 @@ The controller tests were written and run before `playback-controller.ts` existe
 | --------------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
 | RED clock             | `pnpm --filter @runmon/client exec vitest run src/features/replay/playback-controller.test.ts` | Failed to resolve `./playback-controller`; no tests executed                   |
 | GREEN clock           | same command                                                                                   | 24 tests passed                                                                |
+| RED review fixes      | same command with `--reporter=dot`                                                             | 10 failed, 29 passed (the 15 added regression tests exposed both defects)      |
+| GREEN review fixes    | same command                                                                                   | 39 tests passed                                                                |
 | RED controls          | `pnpm --filter @runmon/client exec vitest run src/features/replay/ReplayControls.test.tsx`     | Failed to resolve `./ReplayControls`; no tests executed                        |
 | GREEN controls        | same command                                                                                   | 14 tests passed                                                                |
-| Focused replay suite  | `pnpm --filter @runmon/client exec vitest run src/features/replay`                             | 38 tests passed (2 files)                                                      |
-| Client suite          | `pnpm --filter @runmon/client test`                                                            | 41 tests passed (3 files, including the 3 existing `App` shell tests)          |
+| Focused replay suite  | `pnpm --filter @runmon/client exec vitest run src/features/replay`                             | 53 tests passed (2 files)                                                      |
+| Client suite          | `pnpm --filter @runmon/client test`                                                            | 56 tests passed (3 files, including the 3 existing `App` shell tests)          |
 | Client typecheck      | `pnpm --filter @runmon/client typecheck`                                                       | Passed                                                                         |
 | Client lint           | `pnpm --filter @runmon/client lint`                                                            | Passed                                                                         |
-| Full repository check | `pnpm check`                                                                                   | Passed: Prettier, ESLint, recursive typecheck, 41 tests, production Vite build |
+| Full repository check | `pnpm check`                                                                                   | Passed: Prettier, ESLint, recursive typecheck, 56 tests, production Vite build |
 
-All commands above used Node `24.23.0` and pnpm `11.9.0` from `/tmp/runmon-toolchain`. The existing shell tests were preserved and still pass.
+All commands above used Node `24.23.0` and pnpm `11.9.0` from `/tmp/runmon-toolchain`. The existing shell tests were preserved and still pass. The controller-provided review file reproduced the same four failures before the fix; it was inspected and not copied into the repository.
 
-The clock tests use a manual scheduler that stores frame callbacks, advances an injected `now()`, and can replay callbacks that a cancel-race left behind. The controls tests use React Testing Library with real DOM events for pointer, range, keyboard, blur, and timer-count assertions.
+The clock tests use a manual scheduler that stores frame callbacks, advances an injected `now()` both with and without delivering pending frames, and can replay callbacks that a cancel-race left behind. The controls tests use React Testing Library with real DOM events for pointer, range, keyboard, blur, and timer-count assertions.
 
 ## Out of scope and remaining checks
 
-- No App, map, GPX/geo, persistence, worker, platform, or native lifecycle wiring. Task 6 must own the controller instance, subscribe its snapshot to React state, pass the handlers to `ReplayControls`, and call `background()`/`dispose()` on lifecycle and activity changes. This report does not claim that integration exists.
+- No App, map, GPX/geo, persistence, worker, platform, or native lifecycle wiring. Task 6 owns the controller instance and its `background()`/`dispose()` lifecycle calls, but must bound UI snapshot updates for the controls and keep per-frame map sampling outside React rerenders, consistent with the V1 plan's single animation clock and limited React page updates. This report does not claim that integration exists.
 - Map frame sampling, trail throttling, and interpolation belong to Task 5B and Task 6.
 - Not yet verified: real touch scrubbing and pointer capture on Android WebView, physical keyboard behavior, screen-reader announcement in a real browser, lifecycle background/foreground cycles, and device frame pacing. Those remain Task 6/Task 7 acceptance work; no phone is available.
 - CI status is recorded on the PR after push; local `pnpm check` passing is not a substitute for required remote checks.
@@ -115,7 +117,8 @@ The clock tests use a manual scheduler that stores frame callbacks, advances an 
 
 ## Delivery
 
-- Implementation commit: `f9e7dc9`
+- Original implementation commit: `f9e7dc9`
+- Review-fix implementation commit: `c645350`
 - PR: https://github.com/stupidniao/run-mon/pull/5
-- Remote checks: run by the repository CI on the PR; see the PR checks tab. Local `pnpm check` passed after merging the latest `origin/main` (which was already an ancestor).
-- This report-update commit is pushed after the implementation commit; the PR contains the current head SHA and check results.
+- Remote checks: run by the repository CI on the PR; see the PR checks tab. Local `pnpm check` passed after merging the latest `origin/main` (which was already an ancestor) and after the review fixes.
+- This report-update commit is pushed after the review-fix commit; the PR contains the current head SHA and check results.
