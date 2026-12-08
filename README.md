@@ -4,6 +4,8 @@ Android-first, local-first running exploration project. The first release focuse
 
 V1's detailed design remains draft. Task 1 (Web workspace initialization) is authorized as an Orca/DeepSeek pilot; application code has not been initialized yet. Backup and restore are scheduled after the first replay release. The controller session dispatches and reviews; DeepSeek implements in an isolated task worktree.
 
+The pilot worker has been created but is blocked before implementation by missing DeepSeek credentials. See the execution record for the exact state and recovery step.
+
 ## Project documents
 
 - [Project instructions](AGENTS.md)

@@ -11,11 +11,14 @@ The user authorized Task 1 only to exercise Orca dispatch → DeepSeek implement
 - Controller branch: `orchestrate/task-1-pilot`.
 - Baseline: the synchronized design, plan, instructions, and task brief are committed on the controller branch before worker dispatch.
 - Orca Run: `run_d77b2805de0d`.
-- Orca implementation Task: `task_abf33c89a2bf` (ready for dispatch).
-- Dispatch: pending startup receipt; record its identity when the controller resumes on worker mail.
+- Orca implementation Task: `task_abf33c89a2bf` (dispatch created; execution blocked by provider authentication).
+- Dispatch: `ctx_5548bafd05c9`; agent `dsh`, structured mode, retained for follow-up.
+- Worker session: `7523f775-da8b-4cd3-ad08-fbcda3b4a982`.
+- Worker worktree: `/Users/mbbljy/orca/workspaces/run-mon/runmon-task-1`.
+- Baseline commit: `61119ceadab318263123e7518368fb749a41f1b2`.
 - Worker placement: Orca-managed local child worktree, based on the committed controller branch.
-- Agent: `dsh`, using its configured DeepSeek model; verify actual agent/model from the startup receipt/session.
-- Task 1 implementation: pending.
+- Agent: `dsh`; the configured provider route is `deepseek-official`. The attempted generation failed before a model response, so no successful model execution is claimed.
+- Task 1 implementation: blocked before any code changes.
 - Controller specification/quality review: pending.
 - Integration: pending review.
 - Worker report destination: `docs/execution/task-1-report.md` in the worker branch.
@@ -37,3 +40,11 @@ The user authorized Task 1 only to exercise Orca dispatch → DeepSeek implement
 ## Review and integration evidence
 
 To be filled by the controller after the worker reports. Record base/head SHAs, the full changed-file review, requirement coverage, relevant check evidence, any fix dispatches, and the integration outcome. Keep observed results distinct from recommendations or pending checks.
+
+## Startup blocker
+
+The worker was created successfully, but its first generation failed with `notSignedIn`: DeepSeek Harness has no API key for provider route `deepseek-official`. Orca also reports that its DeepSeek API credentials are not configured. Installed CLI and discovered model names do not establish provider authentication.
+
+The dispatch remains open and the retained worker is live/idle; it was not cancelled, abandoned, or duplicated. Its worktree is clean at the baseline commit. No implementation, test run, review acceptance, or integration has occurred.
+
+User action required: configure DeepSeek credentials on this computer through the DeepSeek Harness Models page (`dsh web`), as directed by the runtime error. Do not send the key in chat or write it into the repository. After configuration is confirmed, resume this exact assignment through Orca and record the resulting evidence. Do not retry while the authentication cause is unchanged.
