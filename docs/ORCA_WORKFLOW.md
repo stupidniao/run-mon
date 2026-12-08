@@ -2,7 +2,7 @@
 
 更新时间：2026-12-08。适用 RunMon。Task 1 已实际验证「主控分发 → DeepSeek 实现 → 主控 review → DeepSeek 修正 → 本地整合 → 整合检查」完整闭环。后续任务沿用此流程，不需要重新设计协作方式。
 
-用户随后确认：已授权任务默认由 DeepSeek 提交 PR，主控 review 最新提交；任务验证、必需 CI、冲突检查及仓库规则均满足后，由主控 Squash merge 到 `main`，无需逐次确认。用户进一步要求把该流程用于 Task 1 收尾；原 worker 正在补齐 PR 交付，当前远端状态见执行记录。本地试运行证据保留为历史，不再作为跳过 PR 的例外。
+用户随后确认：已授权任务默认由 DeepSeek 提交 PR，主控 review 最新提交；任务验证、必需 CI、冲突检查及仓库规则均满足后，由主控 Squash merge 到 `main`，无需逐次确认。Task 1 已完成这条远端闭环：原 worker 创建 PR #2，主控核对最新 head 和成功的 GitHub CI 后合并，merge commit 为 `73ecf37459c4754c2cd48ea65d39fe16c7acdcc5`。本地试运行证据保留为历史，不再作为跳过 PR 的例外。
 
 ## 你怎样启动下一个任务
 
@@ -56,7 +56,7 @@ Task 1 采用「一个实现 worker + 主控 review」；不需要额外 reviewe
 
 ## 启动和恢复时的检查
 
-- **基准分支：** Task 1 最初只整合到本地 `integration/task-1-web-foundation`，现补齐 PR 交付。后续应使用执行记录中包含验收结果及最新必要文档的提交，核对远端是否已合并，不能默认旧 `origin/main` 已有全部代码。每次重新检查实际分支和 SHA。
+- **基准分支：** Task 1 已通过 PR #2 合到远端 `main`。先 fetch 并核对远端 head，后续任务从包含 `73ecf37459c4754c2cd48ea65d39fe16c7acdcc5` 及最新文档记录的基线开始。合并前本地集成分支的历史仍保留，但不要再把旧的 `58e2c2d` 当作最新 `main`。
 - **DeepSeek 路由：** 本次成功使用 `dsh` 的账号模型 `DeepSeek-V4.1-Flash`，High effort。发现模型列表不等于认证成功；确认 worker 实际选中了可用账号/凭证对应的 provider。Task 1 的旧 session 固定在 `deepseek-official` API-key 路由，改选已登录账号模型后才恢复。不要把 API Key 放进聊天、任务单、仓库或日志。
 - **运行状态：** 用 `worker-show`、`worker-read` 检查原 Dispatch。没有输出或超时不能证明进程已退出；不要盲目重试、取消或创建替代 worker。原因未改变时不要重复相同启动。
 - **主控记账：** 验收状态写入版本化执行/review 记录。`task-update --note` 仅供 active worker 使用，主控不能用它给已完成任务补验收注释。Orca 的任务完成状态和项目 review 验收状态分别记录。
@@ -70,6 +70,6 @@ Task 1 采用「一个实现 worker + 主控 review」；不需要额外 reviewe
 - [DeepSeek 报告](execution/task-1-report.md)：实现、先失败后通过的测试证据、干净源码安装和浏览器观察。
 - [主控 review](reviews/2026-12-08-task-1-review.md)：发现的问题、原 worker 修正及最终接受。
 
-Task 1 已验证本地协作闭环和 Web 基础，并正补齐远端 PR 流程；以执行记录保存的实际状态和证据为准。后续 Android、地图、存储、回放任务仍未验证，不能把规则确认视为已推送或已合并。
+Task 1 已验证本地协作闭环、Web 基础和远端 PR/CI/主控合并流程；以执行记录保存的实际状态和证据为准。后续 Android、地图、存储、回放任务仍未验证，不能把规则确认视为功能或平台验证。
 
 参考：[Orca orchestration 文档](https://orca.dev/docs/cli/orchestration)。运行时以本机随包指南及命令回执为准。

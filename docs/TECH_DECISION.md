@@ -14,7 +14,7 @@
 
 当前 V1 为 **GPX Replay**，详见 [V1 replay design](superpowers/specs/2026-12-07-v1-replay-design.md)（草案，待审阅）。本文件同时保留后续探索及 RPG 架构方向。2026-12-08 用户确认备份/恢复在首次回放发布之后；未完成的 PoC 不能视为技术选型已验证。
 
-执行状态：Orca 受监督的 DeepSeek worker 已实现 Task 1 Web 基础工程，主控已完成 review 与本地集成；集成检查证据见 [Task 1 pilot](execution/task-1-pilot.md)。仅完成该任务试运行，不扩大到后续功能、GitHub CI 运行或真机 PoC。
+执行状态：Orca 受监督的 DeepSeek worker 已实现 Task 1 Web 基础工程并创建 PR #2，主控已完成 review、核对成功的 GitHub Web CI 并 Squash merge 到 `main`；证据见 [Task 1 pilot](execution/task-1-pilot.md)。仅完成该任务，不扩大到后续功能或真机 PoC。
 
 ## 1. Technical Objectives · 技术目标
 
@@ -268,7 +268,7 @@ V1 测试：GPX、文件限制、原始哈希去重、事务回滚、分段与�
 
 Vite 浏览器开发；Capacitor Live Reload 真机验证；修改原生插件或配置时重新构建。
 
-任务交付采用已确认的 [Orca/DeepSeek 流程](ORCA_WORKFLOW.md)：DeepSeek 实现、验证并提交 PR；主控 review 最新 head，任务验收、必需 CI、冲突检查和仓库分支/审批规则全部满足后，直接 Squash merge 到 `main`，不重复询问合并许可。新提交需复查，不绕过保护；发布、部署和未分配任务仍单独授权。Task 1 只验证了本地闭环，远端 PR 流程尚未实测。
+任务交付采用已确认的 [Orca/DeepSeek 流程](ORCA_WORKFLOW.md)：DeepSeek 实现、验证并提交 PR；主控 review 最新 head，任务验收、必需 CI、冲突检查和仓库分支/审批规则全部满足后，直接 Squash merge 到 `main`，不重复询问合并许可。新提交需复查，不绕过保护；发布、部署和未分配任务仍单独授权。Task 1 已通过 PR #2 验证本地与远端闭环。
 
 ```text
 Code → Lint → Type Check → Unit Test → Web Build → E2E
