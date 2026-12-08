@@ -59,5 +59,6 @@ For subsequent tasks or a new controller session, follow the [Orca and DeepSeek 
 - [Task 3 implementation report](docs/execution/task-3-report.md)
 - [Synthetic GPX fixtures](fixtures/gpx/README.md)
 - [Task 5A implementation report](docs/execution/task-5a-report.md)
+- [Task 5B implementation report](docs/execution/task-5b-report.md)
 - [V1 parallel execution, task registry and gates](docs/execution/v1-parallel-plan.md)
 - [Shared parallel worker rules](docs/tasks/parallel-worker-rules.md)
