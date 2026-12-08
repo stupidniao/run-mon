@@ -4,14 +4,14 @@ Date: 2026-12-08. Scope: Task 2 engineering stage. Worker-owned record.
 
 ## Status
 
-| Area                                                | Status                                                                                              |
-| --------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| Capacitor Android project and packaged Web assets   | Implemented; generated native sources committed, generated assets ignored                           |
-| MapLibre synthetic-route PoC                        | Implemented; Web behavior covered by automated tests and a local headless-Chrome observation        |
-| Debug APK                                           | GitHub Actions Android job builds the artifact; run/artifact/APK hash recorded in the Task 2 report |
-| Physical Android device, WebView, GPU, lifecycle    | **Pending** — no phone available for this stage                                                     |
-| Mainland-China / overseas target-network field test | **Pending** — one development host cannot establish regional availability                           |
-| ADR-006 MapLibre promotion                          | **Proposed / physical-device PoC pending**                                                          |
+| Area                                                | Status                                                                                                       |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Capacitor Android project and packaged Web assets   | Implemented; generated native sources committed, generated assets ignored                                    |
+| MapLibre synthetic-route PoC                        | Implemented; Web behavior covered by automated tests and a local headless-Chrome observation                 |
+| Debug APK                                           | Built by GitHub Actions run `48013460698` (`app-debug.apk`, SHA-256 `8cfb9c24…1703c`); see the Task 2 report |
+| Physical Android device, WebView, GPU, lifecycle    | **Pending** — no phone available for this stage                                                              |
+| Mainland-China / overseas target-network field test | **Pending** — one development host cannot establish regional availability                                    |
+| ADR-006 MapLibre promotion                          | **Proposed / physical-device PoC pending**                                                                   |
 
 Engineering delivery does not equal full Task 2 completion. The user explicitly deferred
 device acceptance and asked for an APK first; map rendering must eventually work for both
@@ -189,10 +189,12 @@ of reporting a false success. The artifact path is
 The GitHub Actions `Android debug APK` job installs Temurin JDK 21,
 `android-actions/setup-android` with `platforms;android-37.0` and
 `build-tools;37.0.0`, runs `pnpm android:build`, hashes the APK with SHA-256, and
-uploads the APK plus hash file as the `runmon-android-debug-apk` artifact. This is
-an internal debug artifact, not a signed release or deployment. Exact run,
-artifact, and hash values are recorded in the
-[Task 2 report](../execution/task-2-report.md).
+uploads the APK plus hash file as the `runmon-android-debug-apk` artifact. Google's
+SDK repository names the API 37 platform package with a minor version
+(`platforms;android-37.0`), so the workflow installs that and the preflight accepts
+`android-37.x` platform directories. This is an internal debug artifact, not a
+signed release or deployment. Exact run, artifact, and hash values are recorded in
+the [Task 2 report](../execution/task-2-report.md).
 
 Committed files include the Capacitor config, generated Android source, and the
 Gradle wrapper (including `gradle-wrapper.jar`). Generated Web copies, Gradle build

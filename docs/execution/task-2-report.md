@@ -18,12 +18,15 @@ Report path: `docs/execution/task-2-report.md`.
 
 ## Status at handoff
 
-The engineering deliverable is implemented on the task branch: Capacitor Android
-project, packaged-resource configuration guards, MapLibre synthetic-route map PoC
-with mainland-China and overseas fixtures, offline plain-color fallback, GPU/context
+The engineering deliverable is implemented on the task branch and opened as
+[PR #4](https://github.com/stupidniao/run-mon/pull/4): Capacitor Android project,
+packaged-resource configuration guards, MapLibre synthetic-route map PoC with
+mainland-China and overseas fixtures, offline plain-color fallback, GPU/context
 error handling, native build scripts, CI Web checks plus a real Android debug-build
-job, and synchronized documentation. The worker PR and final CI/APK evidence are
-recorded below once available.
+job, and synchronized documentation. CI passed both jobs on the implementation head
+`e0633ca` (run `48013460698`), including a real Gradle debug APK. The report-only
+follow-up commit re-runs the same workflow; its head/run/artifact values are
+recorded in the Orca completion message and PR checks.
 
 Not delivered or not verified: physical-device install/launch, Android WebView/GPU
 behavior, lifecycle, same-signature upgrade, mainland/overseas field network and
@@ -186,6 +189,7 @@ text.
 | Local Gradle/native APK build                    | Not run; no JDK/SDK on this host                                                                                                                |
 | Clean-source frozen install + `pnpm check`       | Pass in a temporary `git archive HEAD` checkout (no `node_modules`/`dist`); install and 26/26 tests succeeded                                   |
 | Clean-source `pnpm android:sync`                 | Pass in the same checkout; generated config/assets inspected and matched the guard                                                              |
+| GitHub Actions CI (head `e0633ca`)               | Web quality checks pass; Android debug APK job passes; APK artifact downloaded and inspected                                                    |
 
 Exact local preflight output:
 
@@ -234,13 +238,37 @@ availability and field alignment were **not** tested.
 ## APK provenance and CI
 
 The Android job is `.github/workflows/ci.yml` → `Android debug APK`. It installs
-Temurin JDK 21 and Android SDK 37, runs `pnpm android:build`, SHA-256 hashes
+Temurin JDK 21 and Android SDK `platforms;android-37.0` + `build-tools;37.0.0`,
+runs `pnpm android:build`, SHA-256 hashes
 `apps/client/android/app/build/outputs/apk/debug/app-debug.apk`, and uploads the APK
 plus `apk-sha256.txt` as `runmon-android-debug-apk` (14-day retention).
 
-Final PR head, CI run, artifact link, filename, and hash: to be recorded after the
-worker PR's checks complete. No APK was produced locally. The artifact is an
-unsigned/debug internal build, not a release or deployment.
+The first CI attempt failed in SDK setup because Google exposes the API 37 platform
+as `platforms;android-37.0` (minor-version package) rather than
+`platforms;android-37`. The workflow and preflight were corrected in `e0633ca`; the
+Web job was already green on that first run.
+
+Green run for implementation head `e0633ca`:
+
+- Run: <https://github.com/stupidniao/run-mon/actions/runs/48013460698>
+- Jobs: [Web quality checks](https://github.com/stupidniao/run-mon/actions/runs/48013460698/job/147296709681)
+  passed; [Android debug APK](https://github.com/stupidniao/run-mon/actions/runs/48013460698/job/147296709348)
+  passed.
+- Artifact: `runmon-android-debug-apk` (artifact ID `16145579589`, 4,799,328 bytes,
+  expires 2026-12-22):
+  <https://github.com/stupidniao/run-mon/actions/runs/48013460698/artifacts/16145579589>
+- APK filename: `app-debug.apk` (5,165,973 bytes).
+- APK SHA-256: `8cfb9c24cd764ede59b4528f2f0e398571e5d2bd04b22e0e1c6e5d42b3c1703c`
+  (also in the artifact's `apk-sha256.txt`).
+
+The downloaded artifact was inspected locally: the APK contains
+`assets/capacitor.config.json` with `appId: dev.runmon.app`, `appName: RunMon`,
+`webDir: dist`, `android.allowMixedContent: false`, and **no `server` block**; it
+contains the bundled `assets/public/index.html`, MapLibre worker, and production
+assets. No APK was produced locally. The artifact is an unsigned/debug internal
+build, not a release or deployment. The report-only follow-up commit re-runs the
+same workflow; the final head and its run/artifact/hash are reported through Orca
+and the PR checks.
 
 ## Manual device and region checks — pending
 
@@ -289,9 +317,11 @@ Not performed; no device is available. See
 
 ## Commits and PR
 
-- Implementation commit: `307c795` (`feat: add Android packaging and map PoC`).
-- Report/CI-link commit: recorded in the Orca completion message.
-- PR: recorded in the Orca completion message.
+- Implementation: `307c795` (`feat: add Android packaging and map PoC`).
+- Report evidence: `1d3bad0` (`docs: record Task 2 implementation evidence`).
+- CI SDK package fix: `e0633ca` (`fix(ci): install Android API 37.0 platform package`).
+- Final report/CI-link commit: recorded in the Orca completion message.
+- PR: <https://github.com/stupidniao/run-mon/pull/4> (base `main`, non-draft).
 
 The worker does not merge or approve the PR. Controller review and squash merge
 remain separate; a merge does not complete the pending device PoC or promote
