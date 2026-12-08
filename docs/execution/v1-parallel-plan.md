@@ -29,16 +29,16 @@ Each arrow means **controller acceptance and observed remote PR merge**, not onl
 
 Run: `run_cec8d28439d8` (created for Task 2; expanded by the user's parallel-task request). Original remote baseline: `d909eb3fd084d3738be417bc23f5e8f87feb9c65`. Task 2 started from committed controller documentation `82e9aa5b8f6d3bbcca02b8ed8392cc648b1c1b84`. New initial workers start from the committed `orchestrate/v1-parallel-tasks` branch containing this plan; no unreviewed application prerequisite is shared.
 
-| Phase | Orca task           | Start condition / controller gate                              | Brief                                                   | Current state                                      |
-| ----- | ------------------- | -------------------------------------------------------------- | ------------------------------------------------------- | -------------------------------------------------- |
-| 2     | `task_3f00aedb834c` | Already authorized APK-first                                   | [Android/map](../tasks/task-02-android-map.md)          | Dispatched, `ctx_d926c6bc560d`; no accepted PR yet |
-| 3     | `task_2668dc77439f` | Independent of Task 2                                          | [GPX](../tasks/task-03-gpx.md)                          | Dispatched, `ctx_f056adcac165`; no accepted PR yet |
-| 5A    | `task_883e7a37d38a` | Independent clock and controlled UI                            | [Playback](../tasks/task-05a-playback.md)               | Dispatched, `ctx_7e8ae42dc5ef`; no accepted PR yet |
-| 4A    | `task_222febd2c3b8` | Task 3 merged; `gate_6b7085fb1361`                             | [Web storage](../tasks/task-04a-web-storage.md)         | Queued, not dispatched                             |
-| 5B    | `task_ec5e259d4d30` | Task 3 merged; `gate_54e498fdd627`                             | [Replay geometry](../tasks/task-05b-replay-geometry.md) | Queued, not dispatched                             |
-| 4B    | `task_802713fd0661` | Tasks 2 engineering + 4A merged; `gate_b79002314126`           | [Native storage](../tasks/task-04b-native-storage.md)   | Queued, not dispatched                             |
-| 6     | `task_a0d647a47c59` | Tasks 2 engineering + 4B + 5A + 5B merged; `gate_ca9b1e582289` | [Integration](../tasks/task-06-integration.md)          | Queued, not dispatched                             |
-| 7     | `task_f0834a62ca14` | Task 6 merged; `gate_f9fad39a20a0`                             | [Validation](../tasks/task-07-validation.md)            | Queued, not dispatched                             |
+| Phase | Orca task           | Start condition / controller gate                              | Brief                                                   | Current state                                         |
+| ----- | ------------------- | -------------------------------------------------------------- | ------------------------------------------------------- | ----------------------------------------------------- |
+| 2     | `task_3f00aedb834c` | Already authorized APK-first                                   | [Android/map](../tasks/task-02-android-map.md)          | PR #4 changes requested; follow-up `ctx_a9351930410e` |
+| 3     | `task_2668dc77439f` | Independent of Task 2                                          | [GPX](../tasks/task-03-gpx.md)                          | Dispatched, `ctx_f056adcac165`; no accepted PR yet    |
+| 5A    | `task_883e7a37d38a` | Independent clock and controlled UI                            | [Playback](../tasks/task-05a-playback.md)               | PR #5 reported ready; controller review pending       |
+| 4A    | `task_222febd2c3b8` | Task 3 merged; `gate_6b7085fb1361`                             | [Web storage](../tasks/task-04a-web-storage.md)         | Queued, not dispatched                                |
+| 5B    | `task_ec5e259d4d30` | Task 3 merged; `gate_54e498fdd627`                             | [Replay geometry](../tasks/task-05b-replay-geometry.md) | Queued, not dispatched                                |
+| 4B    | `task_802713fd0661` | Tasks 2 engineering + 4A merged; `gate_b79002314126`           | [Native storage](../tasks/task-04b-native-storage.md)   | Queued, not dispatched                                |
+| 6     | `task_a0d647a47c59` | Tasks 2 engineering + 4B + 5A + 5B merged; `gate_ca9b1e582289` | [Integration](../tasks/task-06-integration.md)          | Queued, not dispatched                                |
+| 7     | `task_f0834a62ca14` | Task 6 merged; `gate_f9fad39a20a0`                             | [Validation](../tasks/task-07-validation.md)            | Queued, not dispatched                                |
 
 Pending gates belong to the controller and do not request new user approval. Resolve only with prerequisite PR URLs, accepted head/merge SHAs and passing validation. If review finds problems, send fixes to the owning worker; do not resolve dependent gates or label a worker report as accepted.
 
@@ -88,3 +88,7 @@ Both new starts exited 0 with `state: ready`, agent `dsh`, account model `["deep
 | 5A    | `structworker_75b72569-06a4-45ae-9256-cc6b550107f8` | `/Users/mbbljy/orca/workspaces/run-mon/runmon-task-5a-playback` |
 
 Task 2 received coordination handoff `msg_746e12ca9dff` directing it to preserve sibling ownership/global authorization, merge the coordinator documentation baseline before PR readiness, and refresh from main before final checks. Its existing scope and pending phone gates are unchanged. No downstream task was dispatched and no review/merge gate was resolved at startup. The controller now yields for Orca messages rather than polling workers.
+
+## Review updates
+
+Task 2: [initial controller review](../reviews/2026-12-08-task-2-review.md) found two reproducible issues at PR #4 head `256d20e`; fixes were sent to its existing follow-up worker. CI/APK evidence was verified, but engineering acceptance/merge is pending. Task 5A reported PR #5 head `bdfff9f93dda11bd0e206897028ec2b5a48b5bad` ready with green Web CI; controller review is pending. These worker completions do not resolve downstream gates.
