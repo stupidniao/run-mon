@@ -38,8 +38,11 @@ Controller review then requested two bounded fixes: post-style provider source/t
 failures must fall back visibly instead of staying falsely ready, and the packaged
 Manifest guard must reject cleartext enablement with either XML quote style. Both
 were implemented with red/green regressions and a browser source-failure check; the
-debug-signing wording was also corrected. Post-fix head/CI/APK values are recorded in
-the Orca completion message and PR checks.
+debug-signing wording was also corrected. Before final readiness, latest
+`origin/main` (`7cf996c`, Task 5A PR #5) was merged and the shared docs conflicts
+were resolved to retain both Task 2 state and the Task 5A/main authorization; the
+final branch therefore also runs main's playback tests. Post-fix head/CI/APK values
+are recorded in the Orca completion message and PR checks.
 
 Not delivered or not verified: physical-device install/launch, Android WebView/GPU
 behavior, lifecycle, same-signature upgrade, mainland/overseas field network and
@@ -203,10 +206,15 @@ instance, repeated-error suppression, retry recovery, and disposed-map silence.
 
 ### Full suite
 
+On the final branch after merging latest `origin/main` (Task 5A PR #5):
+
 ```text
-Test Files  5 passed (5)
-Tests       29 passed (29)
+Test Files  7 passed (7)
+Tests       82 passed (82)
 ```
+
+The Task 2-era suite before that main merge was 29 tests in 5 files; the merge added
+main's accepted playback clock/control tests without changing Task 2 tests.
 
 Task 1's three shell assertions still pass; `App.test.tsx` adds map-section and
 attribution checks. `MapView.test.tsx` covers:
@@ -234,7 +242,7 @@ text.
 | `pnpm format:check`                              | Pass                                                                                                                                            |
 | `pnpm lint`                                      | Pass; generated Android Web copies/build dirs narrowly excluded                                                                                 |
 | `pnpm typecheck`                                 | Pass; strict TypeScript                                                                                                                         |
-| `pnpm test`                                      | Pass; 29/29 tests in 5 files after the review fixes                                                                                             |
+| `pnpm test`                                      | Pass; 82/82 tests in 7 files on the final branch (29 Task 2-era + main's Task 5A suite)                                                         |
 | `pnpm build`                                     | Pass; Vite production build                                                                                                                     |
 | `pnpm check`                                     | Pass (exit 0); format → lint → typecheck → test → build                                                                                         |
 | `pnpm android:sync`                              | Pass; source config guard → `cap sync android` → generated config/manifest guard                                                                |
@@ -392,6 +400,8 @@ Not performed; no device is available. See
 - CI SDK package fix: `e0633ca` (`fix(ci): install Android API 37.0 platform package`).
 - V1 parallel-authorization baseline `1f2f82c` merged into the branch; the merge
   commit and its CI are recorded in the Orca completion message.
+- Latest `origin/main` (`7cf996c`, Task 5A PR #5) merged before final readiness; its
+  merge commit and final CI/APK are reported through Orca.
 - Final report/CI-link commit: recorded in the Orca completion message.
 - PR: <https://github.com/stupidniao/run-mon/pull/4> (base `main`, non-draft).
 
