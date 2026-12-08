@@ -12,3 +12,11 @@ Command: `pnpm --filter @runmon/client exec vitest run src/features/replay/contr
 Also request report guidance that Task 6 bounds React UI updates and keeps per-frame map sampling outside React rerenders, rather than subscribing every clock frame directly to UI state.
 
 Feedback created follow-up `ctx_a730a56874e6`, task `task_844f4f3d4a55`, same worker `structworker_75b72569-06a4-45ae-9256-cc6b550107f8` and playback worktree. Worker must add regressions, fix, update docs, refresh main, pass `pnpm check` and actual new-head CI, then report for renewed review. Integration/touch/device acceptance remains pending. No dependent gate was resolved.
+
+## Re-review and remote delivery
+
+Accepted corrected head `af4c78869a7b66660d44a9e53895570a5630201f` after reviewing the complete correction diff: anchor-based freeze, preserved gesture intent, 15 additional permanent regressions and bounded-UI-update guidance. The controller reran its original four regressions against this exact archived head: **4 passed**. After removing only that temporary review test, the exact source passed full `pnpm check`: formatting, lint, typecheck, **56 tests**, and production Web build.
+
+New-head Web CI [run 48015459739](https://github.com/stupidniao/run-mon/actions/runs/48015459739) passed. Effective main branch rules returned an empty list; no configured required checks/reviews were reported, squash merging was enabled, and the PR was clean/mergeable. The task's Web check was nevertheless verified as passing. No admin override was used.
+
+The controller executed a squash merge bound to the accepted head with `--match-head-commit`. Remote PR #5 was then observed **MERGED** at `2026-12-08T08:03:06Z`, merge commit **`7cf996cc4de48d3462b817f0e5427852771fc76d`**. Task 5A engineering delivery is complete. Its reusable clock/controlled component remain unwired to App, map, and native lifecycle; Task 5B/6 and all device acceptance remain pending. Task 6's gate remains unresolved because its other prerequisites are not accepted/merged.
