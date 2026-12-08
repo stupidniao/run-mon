@@ -111,7 +111,7 @@ Negative and risks:
 - Actual browser: `pnpm --filter @runmon/storage test:browser` — Chrome
   `158.0.8127.108`, shared contract 7/7, byte/segment persistence after a browser
   restart, schema version 2, no page errors.
-- Full workspace: `pnpm check` passes (format, lint, typecheck, 151 tests,
+- Full workspace: `pnpm check` passes (format, lint, typecheck, 152 tests,
   production Web build).
 - Failure injection, list-read instrumentation, chunk-size assertions, unique
   index, delete/rollback store counts, and legacy migration boundaries are covered

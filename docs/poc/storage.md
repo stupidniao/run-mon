@@ -206,7 +206,7 @@ seven shared contract scenarios, not seven browser-only assertions.
 ### Full workspace
 
 `pnpm check` passes under the pinned toolchain: Prettier, ESLint, recursive
-TypeScript typecheck, 151 unit tests (56 client, 77 parser, 11 geo, 8 storage),
+TypeScript typecheck, 152 unit tests (56 client, 77 parser, 11 geo, 8 storage),
 and the production Web build.
 
 ## Mock versus actual browser

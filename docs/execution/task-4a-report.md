@@ -93,7 +93,7 @@ pnpm install --frozen-lockfile          # pass, already up to date
 pnpm --filter @runmon/storage typecheck # pass
 pnpm --filter @runmon/storage test      # 8 tests pass
 pnpm --filter @runmon/storage test:browser # Chrome 158, 7/7 contract + restart persistence
-pnpm check                              # format, lint, typecheck, 151 tests, Web build pass
+pnpm check                              # format, lint, typecheck, 152 tests, Web build pass
 ```
 
 `pnpm check` includes 56 client, 77 parser, 11 geo, and 8 storage tests. The
