@@ -1,17 +1,23 @@
 # Task 4B report — SQLite adapter and native contract harness
 
 - Status: engineering implemented; PR [#11](https://github.com/stupidniao/run-mon/pull/11)
-  CI passed at head `70833182454c95798f9eb253a63497f28d759aa3`; controller
-  review and merge pending. Native durability (physical device) remains pending
-  and is not claimed by this report.
+  implementation and refreshed-head CI passed; controller review and merge
+  pending. Native durability (physical device) remains pending and is not claimed
+  by this report. The controller should bind acceptance to the final PR head SHA
+  and its CI run; this file is docs-only after the implementation commit.
 - Worker branch: `stupidniao/runmon-task-4b-native-storage`
 - Dispatch baseline: `04360bd1946a401228223bc8125154700ab81b7f` (`docs: record Task 4A acceptance and prepare Task 4B`)
 - Report date: 2026-12-08
 - Toolchain: Node `24.23.0`, pnpm `11.9.0`, Temurin JDK `21.0.13.1`, Android SDK
   platform `37.0`, build-tools `37.0.0`, Gradle `9.8.2`
 - PR: [#11](https://github.com/stupidniao/run-mon/pull/11) targeting `main`.
-- CI run: [48026487627](https://github.com/stupidniao/run-mon/actions/runs/48026487627)
-  (success at head `70833182454c95798f9eb253a63497f28d759aa3`).
+- Implementation CI run:
+  [48026487627](https://github.com/stupidniao/run-mon/actions/runs/48026487627)
+  (success at implementation head `70833182454c95798f9eb253a63497f28d759aa3`).
+- Refreshed-head CI run:
+  [48027234732](https://github.com/stupidniao/run-mon/actions/runs/48027234732)
+  (success after merging `origin/main`; the controller should use the final PR
+  head's current run).
 
 ## Delivered scope
 
@@ -186,16 +192,17 @@ The debug contract APK was built separately with `android:contract:build`:
 
 ## CI and APK artifacts (remote)
 
-The PR-head CI run succeeded:
+The implementation CI run and the refreshed-head CI run both succeeded:
 
-- [Web quality checks job](https://github.com/stupidniao/run-mon/actions/runs/48026487627/job/147340340083):
-  `pnpm check`, Web storage guard clean, and the isolated contract bundle built
-  with seven marker kinds.
-- [Android debug APK job](https://github.com/stupidniao/run-mon/actions/runs/48026487627/job/147340340944):
-  real Gradle `assembleDebug` succeeded, packaged assets passed the native storage
-  guard, and the debug contract APK built.
+- Implementation [Web quality checks](https://github.com/stupidniao/run-mon/actions/runs/48026487627/job/147340340083)
+  and [Android debug APK](https://github.com/stupidniao/run-mon/actions/runs/48026487627/job/147340340944):
+  `pnpm check`, guard-clean Web/contract bundles, real Gradle `assembleDebug`,
+  packaged-asset guard, and contract APK build.
+- Refreshed head [run 48027234732](https://github.com/stupidniao/run-mon/actions/runs/48027234732):
+  both jobs succeeded after merging `origin/main`.
 
-Remote artifacts from run [48026487627](https://github.com/stupidniao/run-mon/actions/runs/48026487627):
+Remote artifacts from the implementation run
+[48026487627](https://github.com/stupidniao/run-mon/actions/runs/48026487627):
 
 | Artifact                             | Size             | SHA-256 / evidence                                                                |
 | ------------------------------------ | ---------------- | --------------------------------------------------------------------------------- |
@@ -203,6 +210,10 @@ Remote artifacts from run [48026487627](https://github.com/stupidniao/run-mon/ac
 | `runmon-native-storage-contract-apk` | 9,591,892 bytes  | `ecdf3336c88b17463a3522d6ce86abb26d459c4b803842bd0193189fcb674cbe` (contract APK) |
 | `runmon-native-storage-contract`     | 118,131 bytes    | `dist-contract` bundle, guard reports harness + plugin present                    |
 
+The refreshed-head run produced normal APK SHA-256
+`22f725e75c14900ef2dbb0cadee009a4ce73aed4402fe5320e8f9fce9e7be088` and contract
+APK SHA-256 `678837b367a690c869e72c7cf970e57ac46d8f41a3968469248d284b0742e0bd`;
+debug APK hashes are not reproducible across runs because of build timestamps.
 The CI debug APK is debug-signed and is not a release. The contract APK is also
 debug-only and contains the harness; it is separate from the normal APK. Neither
 artifact is a physical-device pass.
