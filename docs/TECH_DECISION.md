@@ -1,16 +1,20 @@
 # RunMon — High-level Technical Decision
 
-| Metadata | Value |
-|---|---|
-| Project | RunMon |
-| Version | 0.1 |
-| Status | Proposed, pending PoC |
-| Date | 2026-12-07 |
-| Architecture | Modular, Local-first, Cross-platform |
-| Primary Language | TypeScript |
-| Initial Platform | Android |
-| Repository | GitHub Monorepo |
-| Deployment | Local application first |
+| Metadata         | Value                                |
+| ---------------- | ------------------------------------ |
+| Project          | RunMon                               |
+| Version          | 0.2                                  |
+| Status           | Proposed, pending PoC                |
+| Date             | 2026-12-08                           |
+| Architecture     | Modular, Local-first, Cross-platform |
+| Primary Language | TypeScript                           |
+| Initial Platform | Android                              |
+| Repository       | GitHub Monorepo                      |
+| Deployment       | Local application first              |
+
+当前 V1 为 **GPX Replay**，详见 [V1 replay design](superpowers/specs/2026-12-07-v1-replay-design.md)（草案，待审阅）。本文件同时保留后续探索及 RPG 架构方向。2026-12-08 用户确认备份/恢复在首次回放发布之后；未完成的 PoC 不能视为技术选型已验证。
+
+执行状态：Orca 受监督的 DeepSeek worker 已实现 Task 1 Web 基础工程，主控已完成 review 与本地集成；集成检查证据见 [Task 1 pilot](execution/task-1-pilot.md)。仅完成该任务试运行，不扩大到后续功能、GitHub CI 运行或真机 PoC。
 
 ## 1. Technical Objectives · 技术目标
 
@@ -18,22 +22,22 @@
 
 ## 2. Key Architectural Decisions · 核心技术决策
 
-| ID | Decision | Status |
-|---|---|---|
-| ADR-001 | Android First | Accepted |
-| ADR-002 | React + TypeScript | Proposed |
-| ADR-003 | Capacitor | Proposed |
-| ADR-004 | Local-first | Accepted |
-| ADR-005 | 无自建后端的 MVP | Accepted |
-| ADR-006 | MapLibre GL JS | Pending PoC |
-| ADR-007 | H3 地理空间索引 | Proposed |
-| ADR-008 | 平台无关核心引擎 | Accepted |
-| ADR-009 | SQLite / IndexedDB | Pending PoC |
-| ADR-010 | Content Pack | Accepted |
-| ADR-011 | Monorepo | Proposed |
-| ADR-012 | 确定性规则引擎 | Accepted |
-| ADR-013 | 文件导入优先 | Accepted |
-| ADR-014 | AI 叙事与游戏状态解耦 | Accepted |
+| ID      | Decision              | Status      |
+| ------- | --------------------- | ----------- |
+| ADR-001 | Android First         | Accepted    |
+| ADR-002 | React + TypeScript    | Proposed    |
+| ADR-003 | Capacitor             | Proposed    |
+| ADR-004 | Local-first           | Accepted    |
+| ADR-005 | 无自建后端的 MVP      | Accepted    |
+| ADR-006 | MapLibre GL JS        | Pending PoC |
+| ADR-007 | H3 地理空间索引       | Proposed    |
+| ADR-008 | 平台无关核心引擎      | Accepted    |
+| ADR-009 | SQLite / IndexedDB    | Pending PoC |
+| ADR-010 | Content Pack          | Accepted    |
+| ADR-011 | Monorepo              | Proposed    |
+| ADR-012 | 确定性规则引擎        | Accepted    |
+| ADR-013 | 文件导入优先          | Accepted    |
+| ADR-014 | AI 叙事与游戏状态解耦 | Accepted    |
 
 Accepted：当前产品与架构原则；Proposed：推荐但可调整；Pending PoC：需验证后确定。
 
@@ -41,42 +45,42 @@ Accepted：当前产品与架构原则；Proposed：推荐但可调整；Pending
 
 主方案：React + TypeScript + Capacitor。共享 Web UI，通过 Capacitor 打包 Android/iOS，浏览器快速开发调试，支持 Live Reload 及原生插件。TypeScript 适合地理计算、UI、规则引擎及开源协作。
 
-| Alternative | Decision |
-|---|---|
-| Native Android/Kotlin | 不作为主路线，跨端 UI 复用成本高 |
-| Flutter | 主要备选，原生地图性能具有潜在优势 |
-| React Native | Web 地图适配成本需要评估 |
-| Kotlin Multiplatform | 个人项目初期复杂度较高 |
-| Unity/Godot | 无完整实时游戏引擎需求 |
-| 微信小程序 | 不作为初期平台 |
+| Alternative           | Decision                           |
+| --------------------- | ---------------------------------- |
+| Native Android/Kotlin | 不作为主路线，跨端 UI 复用成本高   |
+| Flutter               | 主要备选，原生地图性能具有潜在优势 |
+| React Native          | Web 地图适配成本需要评估           |
+| Kotlin Multiplatform  | 个人项目初期复杂度较高             |
+| Unity/Godot           | 无完整实时游戏引擎需求             |
+| 微信小程序            | 不作为初期平台                     |
 
 如果 Android WebView 地图性能不足，先验证原生地图适配，必要时重新评估 Flutter。
 
 ## 4. Technology Stack · 技术栈
 
-| Layer | Component | Technology |
-|---|---|---|
-| Application | Language / UI | TypeScript / React |
-| Application | Build / Runtime | Vite / Capacitor |
-| Application | Routing / Styling | React Router / Tailwind CSS |
-| Application | UI / State | shadcn/ui（按需）/ Zustand |
-| Application | Validation / i18n | Zod / i18next（后续） |
-| Geographic | Renderer | MapLibre GL JS |
-| Geographic | Map data | 可配置地图服务 |
-| Geographic | Spatial index / Geometry | h3-js / Turf.js |
-| Geographic | Format / Coordinates | GeoJSON / WGS84 |
-| Geographic | Road data | OpenStreetMap 或其他合法可用数据源，待验证 |
-| Data | Mobile / Web | SQLite / IndexedDB (Dexie) |
-| Data | Interface / Exchange | Repository Interface / versioned JSON 或 ZIP |
-| Data | Raw files / Migration | 平台文件存储 / versioned migration |
-| Game | Rules / Random | Pure TypeScript / seeded random generator |
-| Game | Quest / Content | 可配置规则引擎 / JSON Content Pack |
-| Game | Species / Story | Content Provider / LLM Provider（后续） |
-| Game | Animation | CSS / Motion；PixiJS 按需 |
-| Engineering | Workspace | pnpm Workspaces |
-| Engineering | Git / CI | GitHub / GitHub Actions |
-| Engineering | Tests | Vitest / React Testing Library / Playwright / Android 真机 |
-| Engineering | Quality | ESLint / Prettier / AGENTS.md |
+| Layer       | Component                | Technology                                                 |
+| ----------- | ------------------------ | ---------------------------------------------------------- |
+| Application | Language / UI            | TypeScript / React                                         |
+| Application | Build / Runtime          | Vite / Capacitor                                           |
+| Application | Routing / Styling        | React Router / Tailwind CSS（出现实际需求时引入）          |
+| Application | UI / State               | shadcn/ui / Zustand（按需，不作为初始化必装项）            |
+| Application | Validation / i18n        | Zod / i18next（后续）                                      |
+| Geographic  | Renderer                 | MapLibre GL JS                                             |
+| Geographic  | Map data                 | 可配置地图服务                                             |
+| Geographic  | Spatial index / Geometry | h3-js / Turf.js（后续探索阶段；V1 不提前引入）             |
+| Geographic  | Format / Coordinates     | GeoJSON / WGS84                                            |
+| Geographic  | Road data                | OpenStreetMap 或其他合法可用数据源，待验证                 |
+| Data        | Mobile / Web             | SQLite / IndexedDB (Dexie)                                 |
+| Data        | Interface / Exchange     | Repository Interface / versioned JSON 或 ZIP               |
+| Data        | Raw files / Migration    | 平台文件存储 / versioned migration                         |
+| Game        | Rules / Random           | Pure TypeScript / seeded random generator                  |
+| Game        | Quest / Content          | 可配置规则引擎 / JSON Content Pack                         |
+| Game        | Species / Story          | Content Provider / LLM Provider（后续）                    |
+| Game        | Animation                | CSS / Motion；PixiJS 按需                                  |
+| Engineering | Workspace                | pnpm Workspaces                                            |
+| Engineering | Git / CI                 | GitHub / GitHub Actions                                    |
+| Engineering | Tests                    | Vitest / React Testing Library / Playwright / Android 真机 |
+| Engineering | Quality                  | ESLint / Prettier / AGENTS.md                              |
 
 SQLite 插件需验证维护状态、兼容性、许可证及迁移能力。依赖使用 PoC 验证通过的稳定版本及 lockfile，不提前引入未使用的依赖。
 
@@ -94,7 +98,7 @@ flowchart TD
     E --> G[Map / Garmin / Strava / Content / AI]
 ```
 
-- Presentation：World、Activities、Adventure、Pokédex、Companion、Profile；不在 UI 中直接实现空间及游戏规则。
+- Presentation：V1 为 Activities 与 Replay；长期扩展 World、Adventure、Pokédex、Companion、Profile。不在 UI 中直接实现轨迹、空间及游戏规则。
 - Application：导入、活动处理、探索更新、冒险结算、收藏、任务、导出与恢复。
 - Domain：Activity、Geo、Encounter、Quest、Companion、Adventure、Ecology；不直接依赖 React、Capacitor、浏览器 API 或数据库。
 - Infrastructure：Storage、Map、Activity、Weather、Content、AI Provider。
@@ -104,20 +108,20 @@ flowchart TD
 
 ## 6. Core Modules · 核心模块
 
-| Module | Responsibility | Version |
-|---|---|---|
-| Activity Engine | 解析、标准化、管理活动 | V1.0 |
-| Geo Engine | 网格、城市、道路及探索统计 | V1.0 |
-| Map Renderer | 地图及图层展示 | V1.0 |
-| Storage | 本地持久化、备份恢复 | V1.0 |
-| Integration | Garmin/Strava 等接入 | V1.1 |
-| Content Engine | 精灵及内容包加载 | V2.0 |
-| Ecology Engine | 生态及精灵分布 | V2.0 |
-| Encounter Engine | 随机遭遇及捕捉 | V2.0 |
-| Companion Engine | 成长、经验、进化 | V2.1 |
-| Quest Engine | 任务、条件、奖励 | V2.1 |
-| Adventure Engine | 跑步类型、冒险事件 | V3.0 |
-| Story Engine | 剧情模板及 AI 叙事 | V3.0–V4.0 |
+| Module           | Responsibility                                                    | Version         |
+| ---------------- | ----------------------------------------------------------------- | --------------- |
+| Activity Engine  | 解析、标准化、管理活动                                            | V1.0            |
+| Geo Engine       | V1 按需承载回放距离/分段/插值；网格、城市、道路及探索统计后续引入 | V1.0 / Later    |
+| Map Renderer     | 地图及图层展示                                                    | V1.0            |
+| Storage          | V1 本地持久化、原文件保留与迁移；备份恢复在回放发布后             | V1.0 / After V1 |
+| Integration      | Garmin/Strava 等接入                                              | Later, after V1 |
+| Content Engine   | 精灵及内容包加载                                                  | V2.0            |
+| Ecology Engine   | 生态及精灵分布                                                    | V2.0            |
+| Encounter Engine | 随机遭遇及捕捉                                                    | V2.0            |
+| Companion Engine | 成长、经验、进化                                                  | V2.1            |
+| Quest Engine     | 任务、条件、奖励                                                  | V2.1            |
+| Adventure Engine | 跑步类型、冒险事件                                                | V3.0            |
+| Story Engine     | 剧情模板及 AI 叙事                                                | V3.0–V4.0       |
 
 模块随版本引入，不创建大量空抽象层。
 
@@ -155,58 +159,65 @@ runmon/
 └── pnpm-workspace.yaml
 ```
 
-V0.1 只建立 client、core、activity-engine、geo-engine、storage 及必要文档。
+以上是长期布局，不是初始化时一次生成的目录。V0.1 从可运行 client 开始，随 GPX 导入与存储 PoC 建立 core、activity-engine、storage；geo-engine 仅在承载实际回放几何逻辑时建立。不创建空的未来模块。
 
 ## 8. Data Strategy · 数据架构
 
-Local-first：移动端 SQLite、Web IndexedDB，统一 Repository Interface。初期通过版本化备份文件实现设备间迁移，不自动跨设备同步。
+Local-first：移动端 SQLite、Web IndexedDB，统一 Repository Interface。V1 保留原文件并验证事务、去重及迁移；回放发布之后通过版本化备份文件实现设备间迁移，不自动跨设备同步。V1 没有备份/恢复界面。
 
 - Source Data：原始文件、轨迹、日期、距离、配速、海拔、训练数据和来源；外部 API 数据须遵守授权、保留及删除要求。
 - Derived Data：探索网格、面积、城市归属、道路匹配、热力图、类型推断；可由原始数据重算。
 - Game State：精灵、捕捉、伙伴、任务、事件、奖励、剧情；独立持久化，规则升级不自动重抽。
 
-| Entity | Purpose |
-|---|---|
-| Activity / TrackPoint | 标准活动及轨迹点 |
-| ExplorationCell / ActivityCell | 网格及活动关联 |
-| Region | 国家、城市等区域 |
-| RoadSegment / ActivityRoad | 道路分段及关联 |
+| Entity                             | Purpose            |
+| ---------------------------------- | ------------------ |
+| Activity / TrackPoint              | 标准活动及轨迹点   |
+| ExplorationCell / ActivityCell     | 网格及活动关联     |
+| Region                             | 国家、城市等区域   |
+| RoadSegment / ActivityRoad         | 道路分段及关联     |
 | CreatureSpecies / CreatureInstance | 物种与用户精灵实例 |
-| Encounter / Settlement | 遭遇与结算 |
-| Companion | 伙伴状态 |
-| Quest / QuestProgress | 任务定义与进度 |
-| AdventureEvent | 冒险事件 |
-| ContentPack | 内容包元数据 |
+| Encounter / Settlement             | 遭遇与结算         |
+| Companion                          | 伙伴状态           |
+| Quest / QuestProgress              | 任务定义与进度     |
+| AdventureEvent                     | 冒险事件           |
+| ContentPack                        | 内容包元数据       |
 
 以上是领域实体规划，不是最终数据库表结构。
 
 ## 9. Activity Processing · 跑步数据处理
 
 ```text
+V1: GPX File → Parse → Normalize → Validate → Detect Exact-file Duplicate
+→ Persist Activity and Raw File Atomically → Open Replay
+
+Later:
 Source File / External Provider → Parse → Normalize → Validate
 → Detect Duplicate → Persist Activity → Compute Exploration
 → Update Statistics → Game Settlement → Update UI
 ```
 
-V1.0 不执行游戏结算。数据源优先级：GPX、FIT、Garmin 官方接口、Strava 官方接口、其他平台。实际 API 顺序依据权限调整。
+V1.0 只手动导入单个 GPX，不计算探索或游戏结算。FIT、Garmin 官方接口、Strava 官方接口及其他平台是后续数据源；实际 API 顺序依据权限调整。
 
-统一 Activity 模型，保留来源、外部 ID、文件标识、时间及训练分段。使用来源 ID、文件哈希、活动特征去重；同一活动不能重复增加次数、里程、面积或奖励。
+统一 Activity 模型，保留原始字节、文件名、SHA-256、轨迹分段及可确认的时间。V1 通过数据库唯一哈希约束保证同字节文件（含改名、并发）不重复导入，不承诺识别不同导出文件中的同一次运动。来源 ID 与活动特征去重在后续集成阶段引入；探索/游戏上线后同一活动不能重复增加统计或奖励。
 
-历史活动默认重建探索；游戏上线后建议只对启用日期之后的新活动发放奖励，历史补偿待 GDD 决定。
+探索功能上线后，历史活动默认重建探索；游戏上线后建议只对启用日期之后的新活动发放奖励，历史补偿待 GDD 决定。
 
 ## 10. Geographic Strategy · 地理技术方案
 
-- H3：统一空间索引，支持迷雾、区域探索、刷新、生态、任务、事件。对比 Resolution 10/11 后确定精度，保持稳定并支持迁移重算。合理补全相邻轨迹，不跨长时间 GPS 断点直接连线。
+- V1 回放：保留轨迹分段，不跨断口连线；缺失时间采用确定性距离节奏。具体交互、30 秒默认时长与 300 秒断点阈值建议见 V1 设计，随设计审阅。
+- H3（V1 后）：统一空间索引，支持迷雾、区域探索、刷新、生态、任务、事件。对比 Resolution 10/11 后确定精度，保持稳定并支持迁移重算。合理补全相邻轨迹，不跨长时间 GPS 断点直接连线。
 - 地图图层：Base Map、Activity Tracks、Explored Cells、Fog、Road Coverage、Heatmap、Regions、Creature Spawns、Quest Markers；按版本、视野和缩放加载。
 - 坐标：内部 WGS84；供应商特有坐标转换限制在适配层，遵守部署地区地图、测绘和数据要求。
-- 国家城市：优先合法可用的行政边界数据，逆地理编码补充；明确跨城、未知区域处理。
-- 道路匹配：V1.1 通过独立接口引入；算法与数据源待验证；完成度分母应基于明确可跑道路集合，排除高速公路等不可跑道路。
+- 国家城市（V1 后）：优先合法可用的行政边界数据，逆地理编码补充；明确跨城、未知区域处理。
+- 道路匹配（后续 Road Collector）：通过独立接口引入；算法与数据源待验证；完成度分母应基于明确可跑道路集合，排除高速公路等不可跑道路。
 
 ## 11. Map Performance Strategy · 地图性能
 
 不一次渲染所有原始点。采用轨迹简化、视野加载、按缩放分级、网格聚合、空间索引、异步处理、Web Worker、可重算缓存、避免 Source 全量刷新。
 
-V1.0 测试目标：至少 1,000 条活动、300 万 GPS 点、数万探索网格；手机地图可顺畅缩放拖动；批量导入不阻塞 UI。目标尚未实机验证。
+V1 回放的建议基线为单条 10,000 点、30 秒回放及地图交互，100,000 点为导入/保存/重开压力场景；帧间隔、进度响应与生命周期验收详见 V1 设计。所有指标仍待真机验证。
+
+后续探索阶段测试目标：至少 1,000 条活动、300 万 GPS 点、数万探索网格；手机地图可顺畅缩放拖动；批量导入不阻塞 UI。这个长期目标不作为 V1 回放验收。
 
 ## 12. Game Engine Decision · 游戏引擎
 
@@ -241,19 +252,23 @@ MVP 无自建后端、账号系统、云数据库、微服务、消息队列或�
 - GPS 默认留在本地；外部服务明确数据范围，地图请求也需评估隐私。
 - Token/Key 安全存储，不在客户端内置服务端 Secret。
 - 不提交真实轨迹、个人账号或密钥；合成或脱敏测试数据。
-- 支持删除活动及派生数据、完整备份恢复、分享时隐藏敏感起终点。
+- V1 支持删除活动、原始文件及派生数据；完整备份恢复在回放发布后补充，分享及敏感起终点隐藏在分享功能引入时设计。
 - 保留来源标识，遵守外部数据使用及删除条款。
 - 依赖和内容包许可证检查；调试配置不进入发行包。
 
 ## 17. Testing Strategy · 测试策略
 
-核心单测：GPX/FIT、GPS 异常点、跨区、去重、H3、面积、删除重算、数据库迁移、备份恢复、概率分布、随机复现、奖励幂等、任务状态、内容包兼容。
+V1 测试：GPX、文件限制、原始哈希去重、事务回滚、分段与异常时间、回放控制、生命周期、离线底图降级、活动删除、数据库迁移、重启及正常覆盖升级持久化。
+
+后续测试：FIT、跨区、H3、面积、删除重算、备份恢复、概率分布、随机复现、奖励幂等、任务状态、内容包兼容。
 
 浏览器 E2E 验证主要流程，Android 真机验证平台行为。按版本实现相应测试。
 
 ## 18. Development Workflow · 开发流程
 
 Vite 浏览器开发；Capacitor Live Reload 真机验证；修改原生插件或配置时重新构建。
+
+任务交付采用已确认的 [Orca/DeepSeek 流程](ORCA_WORKFLOW.md)：DeepSeek 实现、验证并提交 PR；主控 review 最新 head，任务验收、必需 CI、冲突检查和仓库分支/审批规则全部满足后，直接 Squash merge 到 `main`，不重复询问合并许可。新提交需复查，不绕过保护；发布、部署和未分配任务仍单独授权。Task 1 只验证了本地闭环，远端 PR 流程尚未实测。
 
 ```text
 Code → Lint → Type Check → Unit Test → Web Build → E2E
@@ -264,14 +279,14 @@ Code → Lint → Type Check → Unit Test → Web Build → E2E
 
 ## 19. Technical PoC · 技术验证
 
-| PoC | 验证范围 |
-|---|---|
-| 01 Android Deployment | React + Capacitor 创建、编译 APK、真机安装、Live Reload、覆盖升级 |
-| 02 Map Rendering | MapLibre GL JS、WebGL 支持、国内外地图加载、坐标对齐、许可与署名；关键决策门槛 |
-| 03 Activity & Geography | GPX、轨迹、H3、重复去重、不同精度体验 |
-| 04 Local Persistence | SQLite 插件、重启升级、迁移、Android/Web 备份恢复 |
-| 05 Performance | 大量历史数据、地图交互、轨迹简化、网格聚合、后台计算 |
-| 06 External Integration | Garmin 接口、历史轨迹与分段、Strava 授权及数据保留限制 |
+| PoC                     | 验证范围                                                                                |
+| ----------------------- | --------------------------------------------------------------------------------------- |
+| 01 Android Deployment   | React + Capacitor 创建、编译 APK、真机安装、Live Reload、覆盖升级                       |
+| 02 Map Rendering        | MapLibre GL JS、WebGL 支持、国内外地图加载、坐标对齐、许可与署名；关键决策门槛          |
+| 03 Activity & Replay    | V1 GPX、文件选择、轨迹分段、哈希去重、压缩回放；H3 精度另在探索阶段验证                 |
+| 04 Local Persistence    | V1 SQLite 插件、事务、重启升级、迁移及 Dexie 契约一致；Android/Web 备份恢复在 V1 后验证 |
+| 05 Performance          | V1 单活动回放、地图交互、轨迹简化与 Worker；大量历史网格在探索阶段验证                  |
+| 06 External Integration | V1 后验证 Garmin 接口、历史轨迹与分段、Strava 授权及数据保留限制                        |
 
 外部 API 验证失败不阻塞 V1.0。React + Capacitor 的关键风险是 Android WebView 地图渲染性能，必须通过真机 PoC 再锁定。
 
@@ -289,18 +304,20 @@ AGENTS.md 明确模块边界、依赖方向、存储原则、测试、TypeScript
 
 ## 22. Definition of Technical Success
 
-Android 真机独立运行；主要功能无自建服务器；历史数据稳定导入；地图及网格正确；数据长期保存、备份、恢复；核心跨平台复用；游戏功能可增量建设；不限制未来开源与多端扩展。
+V1：Android 真机独立运行；无自建服务器；GPX 稳定导入、原文件与活动持久化、地图动画回放正确；重启及正常升级不丢活动；核心跨平台复用。
+
+长期：网格与探索统计正确；备份恢复与迁移完整；游戏功能可增量建设；不限制未来开源与多端扩展。
 
 **Android First · Cross-platform by Design · Local First · Modular Architecture · Content Pack Driven · Open Source Ready · Incremental Delivery**
 
 ## Appendix · 后续文档及开发顺序
 
-- `V1_REQUIREMENTS.md`：详细功能及验收标准。
+- `superpowers/specs/2026-12-07-v1-replay-design.md`：当前 V1 详细功能及验收草案；审批状态以该文件为准。
 - `ARCHITECTURE.md`：模块接口和架构。
 - `DATA_MODEL.md`：领域模型和数据库。
 - `DESIGN_SYSTEM.md`：UI 及交互。
 - `GAME_DESIGN.md`：游戏机制、概率及世界观。
 - `ROADMAP.md`：版本和任务管理。
-- `AGENTS.md`（仓库根目录）：AI 开发规范。
+- `AGENTS.md`（仓库根目录，已建立）：分支规范、文档同步规则与项目上下文。
 
-先确认高层文档 → Technical PoC → V1 详细需求与 UI/UX → 详细架构 → AGENTS.md → V0.1 实现。首个里程碑：在自己的 Android 手机上看到历史跑步轨迹组成的世界地图。
+先审阅 V1 回放设计 → 形成执行计划 → 可运行 Web/Android 基础 → 地图/文件/存储 Technical PoC → 完成 GPX 回放与真机验收。初始化不等待所有长期文档齐备，也不跳过关键 PoC。首个产品里程碑：在自己的 Android 手机上导入、保存并回放一条跑步轨迹。

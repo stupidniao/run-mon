@@ -1,0 +1,9 @@
+node_modules/
+dist/
+coverage/
+.toolchain/
+.vite/
+*.tsbuildinfo
+.DS_Store
+*.local
+pnpm-debug.log*

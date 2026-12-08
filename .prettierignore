@@ -1,0 +1,10 @@
+node_modules/
+dist/
+coverage/
+.toolchain/
+pnpm-lock.yaml
+
+# Task brief and the controller-owned pilot ledger are immutable for the
+# worker; formatting them would change files outside worker ownership.
+docs/tasks/task-01-web-foundation.md
+docs/execution/task-1-pilot.md
