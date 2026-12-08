@@ -1,10 +1,10 @@
 # Task 4B report — SQLite adapter and native contract harness
 
-- Status: engineering implemented; PR [#11](https://github.com/stupidniao/run-mon/pull/11)
-  implementation and refreshed-head CI passed; controller review and merge
-  pending. Native durability (physical device) remains pending and is not claimed
-  by this report. The controller should bind acceptance to the final PR head SHA
-  and its CI run; this file is docs-only after the implementation commit.
+- Status: engineering implemented plus controller-requested native-driver fix;
+  PR [#11](https://github.com/stupidniao/run-mon/pull/11) re-review pending. The
+  earlier implementation/refreshed-head CI runs passed; the follow-up head's CI is
+  reported through Orca after this report commit. Native durability (physical
+  device) remains pending and is not claimed by this report.
 - Worker branch: `stupidniao/runmon-task-4b-native-storage`
 - Dispatch baseline: `04360bd1946a401228223bc8125154700ab81b7f` (`docs: record Task 4A acceptance and prepare Task 4B`)
 - Report date: 2026-12-08
@@ -16,8 +16,9 @@
   (success at implementation head `70833182454c95798f9eb253a63497f28d759aa3`).
 - Refreshed-head CI run:
   [48027234732](https://github.com/stupidniao/run-mon/actions/runs/48027234732)
-  (success after merging `origin/main`; the controller should use the final PR
-  head's current run).
+  (success after merging `origin/main`).
+- Follow-up-fix CI: run at the new head after this report commit; the exact run,
+  APK hashes, and final head are reported through Orca for re-review.
 
 ## Delivered scope
 
@@ -29,8 +30,10 @@
 - `packages/storage/src/sqlite-harness.ts`: database-neutral SQLite contract
   harness core.
 - `packages/storage/src/capacitor-sqlite.ts`: `@capacitor-community/sqlite`
-  driver, pooled connection lifetime, production `createCapacitorSqliteRepository`,
-  and the internal pre-commit hook used only by the debug harness.
+  driver with strict failure-response handling, deduplicated in-flight connection
+  initialization, pooled connection lifetime, production
+  `createCapacitorSqliteRepository`, and the internal pre-commit hook used only by
+  the debug harness.
 - `packages/storage/src/capacitor-sqlite-harness.ts`: debug-only native harness
   with `NATIVE_STORAGE_HARNESS_MARKER`, Android-only platform assertion, reset,
   and legacy-fixture seeding.
@@ -107,6 +110,86 @@ Selected `@capacitor-community/sqlite` `8.1.1`:
   1,000/500/2 chunks for the fixture, records version 2 in `runmon_meta`, and
   rejects newer unknown versions.
 
+## Review follow-up: plugin failure responses and initialization race
+
+Controller review found two blocking native-driver defects. Both are fixed and
+covered by focused driver tests; this section records the exact evidence.
+
+### Plugin v8.1.1 failure contract
+
+The pinned v8.1.1 API docs have an explicit **Error Return values** section:
+<https://github.com/capacitor-community/sqlite/blob/v8.1.1/docs/API.md#error-return-values>.
+It states that every method may return a message containing the error, execute and
+run failures return `{changes:{changes:-1}}`, and query failures return an empty
+`values` array.
+
+Inspection of the pinned implementation:
+
+- Android `RetHandler.retChanges` / `retValues` call `call.reject(message)` when a
+  failure message is present, so the Capacitor bridge normally produces a
+  rejected JS promise.
+- The JS `SQLiteDBConnection.execute` / `run` / `query` wrappers return the
+  plugin result without validating `changes` or `values`; the TypeScript types
+  also make those fields optional. A resolved failure-shaped result is therefore
+  representable and was previously accepted as success by the driver.
+- `changes` is nested in the Android/JS `capSQLiteChanges` shape
+  (`{changes:{changes:-1}}`), but the driver also accepts a flat numeric
+  `changes` for defensive compatibility.
+
+The driver now:
+
+- checks a resolved `message` before any result field and throws it as the error
+  text;
+- rejects `changes.changes === -1` (and any negative/non-integer change count)
+  for `execute` and `run`;
+- requires a numeric change count for `execute`/`run`, so a malformed result is
+  not treated as success;
+- throws a query failure when a message is present or when `values` is not an
+  array, while preserving a successful empty array;
+- applies the same message/`-1` validation to begin/commit/rollback so a failed
+  commit cannot be reported as an inserted activity;
+- normalizes non-`Error` promise rejections (for example a string) into an
+  `Error` with the original text and `cause`.
+
+### Concurrent factory initialization
+
+The plugin exposes one read/write connection per database and its native
+`createConnection` throws `Connection <db> already exists` for a duplicate. The
+old `acquireDriver` registered the pool entry only after `createConnection`,
+`open`, and schema setup had all awaited, so two concurrent factory calls for one
+database could both create a connection.
+
+`pendingPools` now stores the in-flight initialization promise per database
+before the first await. Concurrent callers share it, the resolved pool entry is
+registered before the promise resolves, and a failed initialization clears the
+pending entry so a later call can retry. This is covered by focused mocked
+connection tests, not by Android execution.
+
+### Follow-up tests
+
+`packages/storage/src/capacitor-sqlite.test.ts` adds failure-shape tests for:
+
+- execute `-1`/message and a raw string rejection;
+- run `-1`/message, valid zero changes, and flat numeric changes;
+- query message, missing `values`, and successful empty values;
+- a failed raw-file insert that must reject and roll back, with no metadata insert
+  or commit;
+- a failed commit that must reject and roll back instead of reporting an insert;
+- failed schema creation that must roll back rather than mark schema v2.
+
+`packages/storage/src/capacitor-sqlite-factory.test.ts` adds:
+
+- two concurrent `createCapacitorSqliteRepository` calls sharing one
+  `createConnection`/`open` and one pool entry;
+- a failed pending initialization that rejects both callers, clears the pending
+  entry, and permits a later retry.
+
+Red evidence: before the fix these new tests failed with resolved driver promises
+(`changes:-1`, empty query values), a duplicate `createConnection` call, and an
+unhandled initialization rejection. After the fix the package reports 4 files /
+28 tests passing. These are unit/mock guarantees; they do not replace a physical
+Android contract run.
+
 ## Red then green
 
 Before the adapter existed, the new SQLite suite failed at module resolution:
@@ -121,11 +204,12 @@ After implementing the schema, transactions, harness, and plugin boundary:
 
 ```text
 pnpm --filter @runmon/storage test
- ✓ src/capacitor-sqlite.test.ts (3 tests)
+ ✓ src/capacitor-sqlite-factory.test.ts (2 tests)
+ ✓ src/capacitor-sqlite.test.ts (9 tests)
  ✓ src/sqlite-repository.test.ts (9 tests)
  ✓ src/dexie-repository.test.ts (8 tests)
- Test Files 3 passed (3)
-      Tests 20 passed (20)
+ Test Files 4 passed (4)
+      Tests 28 passed (28)
 ```
 
 The shared contract reports 7/7 with zero failures against both Dexie and SQLite.
@@ -135,20 +219,22 @@ evidence.**
 
 ## Coverage
 
-| Brief requirement                       | Evidence                                                                                                                         |
-| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| Shared contract preserved               | `runRepositoryContract` is unchanged and reports 7/7 for Dexie and SQLite.                                                       |
-| Atomic raw/meta/1,000-point chunks      | Contract round trip; chunk test asserts 1,000/1,000/500 chunks and raw bytes; rollback test asserts all four tables at zero.     |
-| Database unique hash                    | SQLite `sha256 UNIQUE`; direct duplicate insert rejects with `UNIQUE constraint failed`; migrated/fresh schema checked.          |
-| Concurrent duplicates                   | Contract opens two connections; adapter serialization yields exactly one inserted and one duplicate, one stored row.             |
-| Rollback                                | Injected pre-commit failure rejects, leaves zero rows, reopens empty, and a retry inserts normally.                              |
-| Deletion                                | Delete clears all four tables; get/list are empty after reopen.                                                                  |
-| Close/reopen                            | Contract reopens the repository and compares exact bytes/segments/metadata; file-backed Node SQLite.                             |
-| Migration                               | Legacy fixture upgrades to 1,000/500/2 chunks and preserves metadata/raw bytes/segments; unknown newer version rejected.         |
-| Platform selection / no silent fallback | Client tests assert Web→Dexie, Android+native→SQLite, Android without native target rejects, native-on-Web rejects, iOS rejects. |
-| No Vitest/harness in native bundle      | Native adapter imports no test framework; guarded production builds; isolated contract bundle contains harness by design.        |
-| Production guard                        | Guard fixture tests reject every harness marker, plugin marker in Web, missing contract markers, and missing bundles.            |
-| Android build                           | Local debug APK build succeeded with the plugin and SQLCipher packaged; CI debug/contract APK jobs added.                        |
+| Brief requirement                       | Evidence                                                                                                                                       |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Shared contract preserved               | `runRepositoryContract` is unchanged and reports 7/7 for Dexie and SQLite.                                                                     |
+| Atomic raw/meta/1,000-point chunks      | Contract round trip; chunk test asserts 1,000/1,000/500 chunks and raw bytes; rollback test asserts all four tables at zero.                   |
+| Database unique hash                    | SQLite `sha256 UNIQUE`; direct duplicate insert rejects with `UNIQUE constraint failed`; migrated/fresh schema checked.                        |
+| Concurrent duplicates                   | Contract opens two connections; adapter serialization yields exactly one inserted and one duplicate, one stored row.                           |
+| Rollback                                | Injected pre-commit failure rejects, leaves zero rows, reopens empty, and a retry inserts normally.                                            |
+| Deletion                                | Delete clears all four tables; get/list are empty after reopen.                                                                                |
+| Close/reopen                            | Contract reopens the repository and compares exact bytes/segments/metadata; file-backed Node SQLite.                                           |
+| Migration                               | Legacy fixture upgrades to 1,000/500/2 chunks and preserves metadata/raw bytes/segments; unknown newer version rejected.                       |
+| Platform selection / no silent fallback | Client tests assert Web→Dexie, Android+native→SQLite, Android without native target rejects, native-on-Web rejects, iOS rejects.               |
+| No Vitest/harness in native bundle      | Native adapter imports no test framework; guarded production builds; isolated contract bundle contains harness by design.                      |
+| Production guard                        | Guard fixture tests reject every harness marker, plugin marker in Web, missing contract markers, and missing bundles.                          |
+| Plugin failure result shapes            | Driver tests throw on execute/run `{changes:{changes:-1}}`, message-bearing results, malformed query values, and failed commit/schema results. |
+| Connection initialization race          | Factory tests prove two concurrent calls share one `createConnection`/`open`; failed init rejects both callers and can be retried.             |
+| Android build                           | Local debug APK build succeeded with the plugin and SQLCipher packaged; CI debug/contract APK jobs added.                                      |
 
 ## Android build evidence (local)
 
@@ -254,13 +340,15 @@ pnpm android:build
 
 Results:
 
-- `@runmon/storage`: 3 files / 20 tests passed; contract 7/7, zero failures.
+- `@runmon/storage`: 4 files / 28 tests passed; contract 7/7, zero failures.
 - `@runmon/client`: 10 files / 98 tests passed.
-- `pnpm check`: Prettier, ESLint, recursive typecheck, 243 tests, Web production
+- `pnpm check`: Prettier, ESLint, recursive typecheck, 251 tests, Web production
   build and storage guard pass.
 - Web build guard: clean, zero marker kinds.
 - Contract build guard: clean, seven marker kinds present (harness + plugin).
 - Native build guard: clean, zero harness markers.
+- Follow-up driver/factory tests: 28 storage tests pass, including the failure
+  shapes, rollback/no false insert, and concurrent-initialization cases.
 - Android debug build: successful as above.
 - Native contract execution: not run (no device/emulator).
 
@@ -277,6 +365,14 @@ Results:
 - The debug APK is debug-signed. No release signing, release APK, or deployment is
   claimed.
 - `node:sqlite` tests are real SQLite but not Android WebView/SQLCipher evidence.
+- The new failure-shape and initialization-race guarantees are unit/mock
+  guarantees against the plugin's documented/observable result shapes. They are
+  not a physical-device contract result and do not close the native durability
+  gates.
+- The v8.1.1 Android bridge normally rejects failure messages; the driver also
+  handles resolved failure shapes because the JS contract permits them. This is
+  defensive coverage, not evidence that every native failure path was observed
+  on a device.
 - Android bridge/storage performance at 10,000/100,000 points is unmeasured; the
   1,000-point chunk size is not tuned.
 - The app product entry does not yet call `createPlatformRepository`; Task 6 owns

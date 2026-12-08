@@ -218,7 +218,7 @@ seven shared contract scenarios, not seven browser-only assertions.
 ### Full workspace
 
 `pnpm check` passes under the pinned toolchain: Prettier, ESLint, recursive
-TypeScript typecheck, 243 unit tests (98 client, 77 parser, 48 geo, 20 storage),
+TypeScript typecheck, 251 unit tests (98 client, 77 parser, 48 geo, 28 storage),
 and the production Web build with the storage guard. The 20 storage tests include
 the shared contract against real SQLite in Node (`node:sqlite`), plugin boundary
 assertions, and the pre-existing Dexie suite.
@@ -266,6 +266,17 @@ raw-file store is introduced.
   plugin exposes one read/write connection per database. The database `UNIQUE`
   constraint remains the duplicate safeguard; the queue makes concurrent calls
   deterministic on that shared connection.
+- The driver treats the pinned v8.1.1 documented error-return values as failures:
+  a resolved `message`, execute/run `{changes:{changes:-1}}`, and malformed query
+  `values` throw instead of succeeding. Begin/commit/rollback results are checked
+  too, so a failed commit cannot be reported as an inserted activity. Android
+  `RetHandler` normally rejects with the message; the JS wrapper does not validate
+  resolved failure shapes, so both paths are covered.
+- Concurrent factory calls for one database share one in-flight
+  create/open/schema promise (`pendingPools`). The pool entry is registered before
+  the promise resolves, preventing duplicate `createConnection` calls and the
+  plugin's "connection already exists" error; a failed initialization clears the
+  pending entry so a later call can retry.
 - Version 1 is a fixture-only inline-points layout. The upgrade rebuilds the
   current tables, preserves metadata/raw bytes/segment order, writes the same
   1,000/500/2 chunk boundaries as the Web fixture, records version 2 in
@@ -307,10 +318,12 @@ pnpm android:build
 
 Observed locally on 2026-12-08:
 
-- Storage: 3 files / 20 tests passed; shared contract 7/7 with zero failures.
+- Storage: 4 files / 28 tests passed; shared contract 7/7 with zero failures.
+- Capacitor driver/factory tests: execute/run/query failure shapes, failed
+  insert/commit/schema rollback, and concurrent initialization dedupe/retry.
 - Client: 10 files / 98 tests passed, including platform selection and guard
   fixture tests.
-- `pnpm check`: Prettier, ESLint, typecheck, 243 tests, Web production build and
+- `pnpm check`: Prettier, ESLint, typecheck, 251 tests, Web production build and
   storage guard pass.
 - `build:contract`: contract bundle built; guard reports 7 marker kinds present.
 - `android:sync`: Capacitor finds `@capacitor-community/sqlite@8.1.1` and writes
@@ -342,6 +355,9 @@ Observed locally on 2026-12-08:
   it works with Capacitor 9, and the debug build succeeds, but a minified release
   build and long-running device behavior are unverified.
 - Node 24 `node:sqlite` uses the same SQL/schema code but is not Android evidence.
+- The plugin failure-shape and initialization-race guarantees are unit/mock
+  guarantees. They are not a physical-device contract result and do not close the
+  force-stop, upgrade, or bridge-performance gates.
 
 ## Mock versus actual browser
 

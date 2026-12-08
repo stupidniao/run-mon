@@ -15,6 +15,103 @@ import {
 
 const sqlite = new SQLiteConnection(CapacitorSQLite);
 
+type PluginMessageResult = {
+  message?: unknown;
+};
+
+function pluginMessage(result: unknown): string | null {
+  if (result instanceof Error) {
+    return result.message.trim() === '' ? null : result.message;
+  }
+  if (result === null || typeof result !== 'object' || !('message' in result)) {
+    return null;
+  }
+  const message = (result as PluginMessageResult).message;
+  if (typeof message === 'string') {
+    return message.trim() === '' ? null : message;
+  }
+  if (message === undefined || message === null) return null;
+  return String(message);
+}
+
+function mutationChanges(result: unknown): number | null {
+  if (result === null || typeof result !== 'object') return null;
+  const changes = (result as { changes?: unknown }).changes;
+  if (typeof changes === 'number') return changes;
+  if (changes !== null && typeof changes === 'object') {
+    const nested = (changes as { changes?: unknown }).changes;
+    if (typeof nested === 'number') return nested;
+  }
+  return null;
+}
+
+function mutationFailure(operation: string, result: unknown): never {
+  const message = pluginMessage(result);
+  if (message) throw new Error(message);
+  const changes = mutationChanges(result);
+  if (changes !== null) {
+    throw new Error(
+      `SQLite ${operation} failed: plugin reported changes=${changes} without an error message`,
+    );
+  }
+  throw new Error(`SQLite ${operation} failed: plugin returned an invalid result`);
+}
+
+/**
+ * v8.1.1 documents failure responses as a message plus
+ * `{changes:{changes:-1}}` for execute/run and empty `values` for query. The
+ * Android bridge normally rejects, but the JS contract allows resolved failure
+ * shapes, so the driver treats both as failures.
+ */
+function mutationChangesOrThrow(operation: string, result: unknown): number {
+  const message = pluginMessage(result);
+  if (message) throw new Error(message);
+  const changes = mutationChanges(result);
+  if (changes === null || !Number.isSafeInteger(changes) || changes < 0) {
+    mutationFailure(operation, result);
+  }
+  return changes;
+}
+
+function transactionSucceeded(operation: string, result: unknown): void {
+  const message = pluginMessage(result);
+  if (message) throw new Error(message);
+  if (result === null || typeof result !== 'object') {
+    throw new Error(`SQLite ${operation} failed: plugin returned an invalid result`);
+  }
+  const changes = mutationChanges(result);
+  if (changes !== null && changes < 0) {
+    throw new Error(
+      `SQLite ${operation} failed: plugin reported changes=${changes} without an error message`,
+    );
+  }
+}
+
+function queryValuesOrThrow(result: unknown): readonly unknown[] {
+  const message = pluginMessage(result);
+  if (message) throw new Error(message);
+  if (result === null || typeof result !== 'object') {
+    throw new Error('SQLite query failed: plugin returned an invalid result');
+  }
+  const values = (result as { values?: unknown }).values;
+  if (!Array.isArray(values)) {
+    throw new Error('SQLite query failed: plugin returned no values array');
+  }
+  return values;
+}
+
+async function invokePlugin<T>(operation: string, call: () => Promise<T>): Promise<T> {
+  try {
+    return await call();
+  } catch (error) {
+    if (error instanceof Error) throw error;
+    throw new Error(
+      typeof error === 'string' ? error : `SQLite ${operation} failed: ${String(error)}`,
+      { cause: error },
+    );
+  }
+}
+
 export class CapacitorSqliteDriver implements SqliteDriver {
   readonly #connection: SQLiteDBConnection;
 
@@ -23,33 +120,47 @@ export class CapacitorSqliteDriver implements SqliteDriver {
   }
 
   async exec(statement: string): Promise<void> {
-    await this.#connection.execute(statement, false);
+    const result = await invokePlugin('execute', () => this.#connection.execute(statement, false));
+    mutationChangesOrThrow('execute', result);
   }
 
   async run(statement: string, values: readonly SqlValue[] = []): Promise<{ changes: number }> {
-    const result = await this.#connection.run(statement, [...values], false);
-    return { changes: Number(result.changes?.changes ?? 0) };
+    const result = await invokePlugin('run', () =>
+      this.#connection.run(statement, [...values], false),
+    );
+    return { changes: mutationChangesOrThrow('run', result) };
   }
 
   async query<T>(statement: string, values: readonly SqlValue[] = []): Promise<readonly T[]> {
-    const result = await this.#connection.query(statement, [...values]);
-    return (result.values ?? []) as T[];
+    const result = await invokePlugin('query', () =>
+      this.#connection.query(statement, [...values]),
+    );
+    return queryValuesOrThrow(result) as readonly T[];
   }
 
   async begin(): Promise<void> {
-    await this.#connection.beginTransaction();
+    const result = await invokePlugin('beginTransaction', () =>
+      this.#connection.beginTransaction(),
+    );
+    transactionSucceeded('beginTransaction', result);
   }
 
   async commit(): Promise<void> {
-    await this.#connection.commitTransaction();
+    const result = await invokePlugin('commitTransaction', () =>
+      this.#connection.commitTransaction(),
+    );
+    transactionSucceeded('commitTransaction', result);
   }
 
   async rollback(): Promise<void> {
-    await this.#connection.rollbackTransaction();
+    const result = await invokePlugin('rollbackTransaction', () =>
+      this.#connection.rollbackTransaction(),
+    );
+    transactionSucceeded('rollbackTransaction', result);
   }
 
   async close(): Promise<void> {
-    await this.#connection.close();
+    await invokePlugin('close', () => this.#connection.close());
   }
 }
 
@@ -59,6 +170,7 @@ type PoolEntry = {
 };
 
 const pools = new Map<string, PoolEntry>();
+const pendingPools = new Map<string, Promise<PoolEntry>>();
 
 async function createConnection(databaseName: string): Promise<SQLiteDBConnection> {
   const connection = await sqlite.createConnection(
@@ -86,28 +198,48 @@ async function createConnection(databaseName: string): Promise<SQLiteDBConnectio
   }
 }
 
+async function initializePoolEntry(databaseName: string): Promise<PoolEntry> {
+  const connection = await createConnection(databaseName);
+  const driver = new CapacitorSqliteDriver(connection);
+  try {
+    await ensureSqliteSchema(driver);
+  } catch (error) {
+    try {
+      await driver.close();
+    } catch {
+      // Preserve the schema failure.
+    }
+    try {
+      await sqlite.closeConnection(databaseName, false);
+    } catch {
+      // Preserve the schema failure.
+    }
+    throw error;
+  }
+
+  const entry = { driver, refs: 0 };
+  pools.set(databaseName, entry);
+  return entry;
+}
+
 async function acquireDriver(databaseName: string): Promise<SqliteDriver> {
   let entry = pools.get(databaseName);
   if (!entry) {
-    const connection = await createConnection(databaseName);
-    const driver = new CapacitorSqliteDriver(connection);
-    try {
-      await ensureSqliteSchema(driver);
-    } catch (error) {
-      try {
-        await driver.close();
-      } catch {
-        // Preserve the schema failure.
-      }
-      try {
-        await sqlite.closeConnection(databaseName, false);
-      } catch {
-        // Preserve the schema failure.
-      }
-      throw error;
+    let pending = pendingPools.get(databaseName);
+    if (!pending) {
+      const created = initializePoolEntry(databaseName);
+      pendingPools.set(databaseName, created);
+      const clearPending = (): void => {
+        if (pendingPools.get(databaseName) === created) {
+          pendingPools.delete(databaseName);
+        }
+      };
+      // Attach both handlers so a failed initialization never becomes an
+      // unhandled rejection and the entry can be retried later.
+      created.then(clearPending, clearPending);
+      pending = created;
     }
-    entry = { driver, refs: 0 };
-    pools.set(databaseName, entry);
+    entry = await pending;
   }
 
   const pooled = entry;
@@ -127,8 +259,11 @@ async function acquireDriver(databaseName: string): Promise<SqliteDriver> {
       pooled.refs -= 1;
       if (pooled.refs > 0) return;
       pools.delete(databaseName);
-      await pooled.driver.close();
-      await sqlite.closeConnection(databaseName, false);
+      try {
+        await pooled.driver.close();
+      } finally {
+        await sqlite.closeConnection(databaseName, false);
+      }
     },
   };
 }
@@ -200,6 +335,15 @@ export async function openCapacitorSqliteConnection(databaseName: string): Promi
  * closed first.
  */
 export async function deleteCapacitorSqliteDatabase(databaseName: string): Promise<void> {
+  const pending = pendingPools.get(databaseName);
+  if (pending) {
+    try {
+      await pending;
+    } catch {
+      // A failed initialization has no pooled connection to close.
+    }
+  }
+
   const pooled = pools.get(databaseName);
   if (pooled) {
     pools.delete(databaseName);

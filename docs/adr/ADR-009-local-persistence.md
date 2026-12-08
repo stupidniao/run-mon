@@ -101,6 +101,16 @@ The adapter is split so the production Web entry never imports the plugin:
   per-database queue serializes operations because the plugin exposes one
   read/write connection per database name, and the unique constraint remains the
   database-level duplicate safeguard.
+- The driver treats the pinned plugin's documented error-return shapes as
+  failures: a resolved message, execute/run `{changes:{changes:-1}}`, and
+  malformed query `values` all throw instead of being reported as success. It
+  validates begin/commit/rollback results too, so a failed commit cannot be
+  reported as an inserted activity. Android `RetHandler` normally rejects with a
+  message, but the JS contract permits resolved failure shapes.
+- Concurrent factory calls for one database share a single in-flight
+  create/open/schema promise. This prevents the plugin's documented
+  "connection already exists" failure and registers the pool entry before the
+  promise resolves; a failed initialization clears the pending entry for retry.
 - Schema version 1 is a pre-release fixture with inline points and no
   `import_order`. The upgrade rebuilds the current tables, preserves metadata/raw
   bytes/source segment order, creates 1,000-point chunks, and records the version
@@ -169,19 +179,21 @@ Negative and risks:
 
 ## Evidence
 
-- Unit: `pnpm --filter @runmon/storage test` — 20 tests pass (8 Dexie/fake
-  IndexedDB, 9 SQLite adapter against Node 24 `node:sqlite`, 3 Capacitor plugin
-  boundary); the shared contract reports 7/7 scenarios against both adapters with
-  zero failures.
+- Unit: `pnpm --filter @runmon/storage test` — 28 tests pass (8 Dexie/fake
+  IndexedDB, 9 SQLite adapter against Node 24 `node:sqlite`, 9 Capacitor driver
+  failure-shape/rollback tests, 2 concurrent-initialization tests); the shared
+  contract reports 7/7 scenarios against both adapters with zero failures.
 - Actual browser: `pnpm --filter @runmon/storage test:browser` — Chrome
   `158.0.8127.108`, shared contract 7/7, byte/segment persistence after a browser
   restart, schema version 2, no page errors.
-- Full workspace: `pnpm check` passes (format, lint, typecheck, 243 tests,
+- Full workspace: `pnpm check` passes (format, lint, typecheck, 251 tests,
   production Web build, storage guard).
 - Failure injection, list-read instrumentation, chunk-size assertions, unique
   index, delete/rollback store counts, and legacy migration boundaries are covered
   by the package tests, including the SQLite adapter against Node 24's built-in
-  SQLite. Node SQLite is not Android evidence.
+  SQLite. The plugin failure-shape and concurrent-initialization tests are
+  unit/mock guarantees against the documented/observable plugin contract, not
+  Android execution. Node SQLite is not Android evidence.
 - Local Android debug build on 2026-12-08: Gradle `9.8.2`, JDK `21.0.13.1`,
   compileSdk `37`, plugin `8.1.1`; debug APK built with `libsqlcipher.so` packaged
   and the plugin registered in `assets/capacitor.plugins.json`. The packaged
