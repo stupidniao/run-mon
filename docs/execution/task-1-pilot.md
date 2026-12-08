@@ -25,7 +25,7 @@ The PR rule applies to this Task 1 closeout as well. Its original local-only pil
 - Task 1 implementation: complete, worker commits `e4d7ac9` and `3e0fc1a`.
 - Review correction Task: `task_c7269ed5f521`, Dispatch `ctx_f0ebaefd2e58`, worker commit `22d72bb` (completed).
 - Controller specification/quality review: accepted after one documentation correction; no open findings.
-- Integration: cherry-picked locally as `295e07d`, `9e58d46`, and `2822dcb`; integrated-tree checks passed. Task 1 pilot complete.
+- Integration: cherry-picked locally as `295e07d`, `9e58d46`, and `2822dcb`; integrated-tree checks passed. Task 1 was subsequently delivered remotely through PR #2 as recorded below.
 - Worker report destination: `docs/execution/task-1-report.md` in the worker branch.
 
 ## PR delivery closeout
@@ -33,8 +33,16 @@ The PR rule applies to this Task 1 closeout as well. Its original local-only pil
 - Authorization: worker creates/pushes the PR; controller reviews the final head and required checks, then squash merges to `main` without asking again.
 - Scope: already-reviewed Task 1 Web foundation plus its design, execution/review records, and user-approved Orca/PR workflow documentation. No Task 2 or additional application features.
 - Handoff: latest committed controller baseline includes the accepted implementation and all subsequent review/workflow records. The original worker must use a new delivery branch from this baseline, not push its older pre-integration snapshot.
-- PR URL, delivery Dispatch, head SHA, GitHub CI, remote merge commit: pending worker creation and controller observation.
-- Current delivery verdict: not complete until the remote PR is observed merged. The local pilot's earlier completion verdict applies only to its recorded local checks.
+- Delivery Task/Dispatch: `task_f4e79383fa7f` / `ctx_06d27ff50ed9`, original DeepSeek session/worktree, new branch `stupidniao/task-1-pr-delivery` based on `c1960e9`.
+- PR: [#2](https://github.com/stupidniao/run-mon/pull/2), base `main` at `58e2c2d7963a4d4764ea94b74b8c5d0d251b6f10`.
+- Accepted final head: `8d0e67bfa6ef423fc44880767113425b37cea118`. Application/configuration matched reviewed worker revision `22d72bb`; the delivery-only diff added the PR report.
+- Latest-head review: [controller review comment](https://github.com/stupidniao/run-mon/pull/2#issuecomment-7509225931). PR was non-draft, mergeable/clean; effective branch rules were empty; no admin bypass or settings change was used.
+- GitHub CI: `Web quality checks` completed successfully on the reviewed PR revision, [run 48008357163](https://github.com/stupidniao/run-mon/actions/runs/48008357163/job/147279962297), completed `2026-12-08T07:11:04Z`. Local delivery checks also passed frozen installation and `pnpm check` (3/3 tests and production build).
+- Controller merge: `gh pr merge 2 --squash --match-head-commit 8d0e67bfa6ef423fc44880767113425b37cea118`; GitHub returned `MERGED`, merged at `2026-12-08T07:12:38Z`.
+- Merge commit: `73ecf37459c4754c2cd48ea65d39fe16c7acdcc5`; fetched successfully as `origin/main`.
+- Current delivery verdict: Task 1 is delivered. The worker created the PR and the controller performed latest-head review, CI/rule checks, and guarded squash merge. Tasks 2–7 remain unstarted; no release or deployment occurred.
+
+The controller is synchronizing these observed remote results back into repository documentation through a documentation-only worker PR. That follow-up does not change the Task 1 application or introduce a new feature; the primary Task 1 delivery evidence above is PR #2 and its actual merge commit.
 
 ## Preflight rulings
 
