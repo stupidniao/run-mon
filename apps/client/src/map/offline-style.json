@@ -1,0 +1,14 @@
+{
+  "version": 8,
+  "name": "RunMon local background",
+  "sources": {},
+  "layers": [
+    {
+      "id": "runmon-local-background",
+      "type": "background",
+      "paint": {
+        "background-color": "#d9e4da"
+      }
+    }
+  ]
+}

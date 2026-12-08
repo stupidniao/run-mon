@@ -4,7 +4,17 @@ coverage/
 .toolchain/
 pnpm-lock.yaml
 
-# Task brief and the controller-owned pilot ledger are immutable for the
+# Generated Capacitor web copies and Gradle build outputs. These are recreated
+# by `pnpm android:sync`/Gradle and are not committed.
+apps/client/android/app/src/main/assets/
+apps/client/android/.gradle/
+apps/client/android/**/build/
+apps/client/android/capacitor-cordova-android-plugins/
+apps/client/android/local.properties
+
+# Task briefs and controller-owned execution ledgers are immutable for the
 # worker; formatting them would change files outside worker ownership.
 docs/tasks/task-01-web-foundation.md
+docs/tasks/task-02-android-map.md
 docs/execution/task-1-pilot.md
+docs/execution/task-2-android-map.md
