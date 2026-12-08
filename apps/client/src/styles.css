@@ -101,12 +101,114 @@ body {
   font-size: 0.9rem;
 }
 
+.map-poc {
+  border: 1px solid #b8c6bd;
+  border-radius: 0.75rem;
+  padding: 1.25rem;
+  background-color: #fbfaf5;
+}
+
+.map-heading-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.map-title {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.map-region-control {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.map-region-label {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.map-region-select {
+  min-height: 2.5rem;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid #10231c;
+  border-radius: 0.5rem;
+  background-color: #fbfaf5;
+  color: #10231c;
+  font: inherit;
+}
+
+.map-fixture-description {
+  margin: 0.75rem 0;
+  color: #415a50;
+  font-size: 0.95rem;
+}
+
+.map-view {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.map-canvas {
+  height: 20rem;
+  border: 1px solid #b8c6bd;
+  border-radius: 0.75rem;
+  overflow: hidden;
+  background-color: #d9e4da;
+}
+
+.map-status {
+  margin: 0;
+  color: #415a50;
+  font-size: 0.92rem;
+}
+
+.map-status-warning,
+.map-status-error {
+  padding: 0.75rem 1rem;
+  border: 1px solid #b8c6bd;
+  border-radius: 0.5rem;
+  background-color: #f4f1e8;
+}
+
+.map-status-error {
+  border-color: #b45f45;
+}
+
+.map-status p {
+  margin: 0 0 0.6rem;
+}
+
+.map-status-button {
+  min-height: 2.5rem;
+  font-size: 0.9rem;
+}
+
+.map-attribution {
+  margin: 0.85rem 0 0;
+  color: #5b6f65;
+  font-size: 0.8rem;
+}
+
+.map-attribution a {
+  color: inherit;
+}
+
 @media (min-width: 40rem) {
   .app-shell {
     padding: 2.5rem 2rem;
   }
 
   .library {
+    padding: 1.75rem;
+  }
+
+  .map-poc {
     padding: 1.75rem;
   }
 }

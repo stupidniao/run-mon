@@ -17,6 +17,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build",
+    "android:sync": "pnpm --filter @runmon/client android:sync",
+    "android:build": "pnpm --filter @runmon/client android:build",
     "generate:fixtures": "node scripts/generate-fixtures.ts"
   },
   "devDependencies": {
