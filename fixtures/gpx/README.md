@@ -5,17 +5,17 @@ private, or third-party track is stored. The fixtures exercise the parser and
 continuous-section rules described in the task 3 contract; they are not
 production data and must not be replaced with private GPS exports.
 
-| File                                | Purpose                                                                       |
-| ----------------------------------- | ----------------------------------------------------------------------------- |
-| `valid-recorded.gpx`                | GPX 1.1 default namespace, metadata name, recorded timestamps.                |
-| `valid-prefixed-v10.gpx`            | GPX 1.0 with a `gpx:` prefix and explicit `+08:00` offsets.                   |
-| `valid-multisegment.gpx`            | Two tracks and three segments that stay separate in source order.             |
-| `valid-distance-unknown-time.gpx`   | Timezone-less timestamps become unknown, so timing falls back to distance.    |
-| `valid-namespace-free-legacy.gpx`   | Namespace-free legacy compatibility mode: unqualified GPX elements are read. |
-| `reject-foreign-namespace.gpx`      | A default-namespace root bound to an unrelated URI, which is rejected.        |
-| `reject-gap-301s.gpx`               | Two distinct points 301 seconds apart, with no replayable section.            |
-| `reject-route-only.gpx`             | Route-only input, which is unsupported.                                       |
-| `reject-stationary.gpx`             | Repeated positions with no positive distance, which is rejected.              |
+| File                              | Purpose                                                                      |
+| --------------------------------- | ---------------------------------------------------------------------------- |
+| `valid-recorded.gpx`              | GPX 1.1 default namespace, metadata name, recorded timestamps.               |
+| `valid-prefixed-v10.gpx`          | GPX 1.0 with a `gpx:` prefix and explicit `+08:00` offsets.                  |
+| `valid-multisegment.gpx`          | Two tracks and three segments that stay separate in source order.            |
+| `valid-distance-unknown-time.gpx` | Timezone-less timestamps become unknown, so timing falls back to distance.   |
+| `valid-namespace-free-legacy.gpx` | Namespace-free legacy compatibility mode: unqualified GPX elements are read. |
+| `reject-foreign-namespace.gpx`    | A default-namespace root bound to an unrelated URI, which is rejected.       |
+| `reject-gap-301s.gpx`             | Two distinct points 301 seconds apart, with no replayable section.           |
+| `reject-route-only.gpx`           | Route-only input, which is unsupported.                                      |
+| `reject-stationary.gpx`           | Repeated positions with no positive distance, which is rejected.             |
 
 The committed fixtures are intentionally tiny. Larger deterministic scenarios
 are generated on demand instead of being committed:
