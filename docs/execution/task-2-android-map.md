@@ -20,7 +20,7 @@ The current engineering stage covers a Capacitor Android project, production-saf
 - Worker report destination: `docs/execution/task-2-report.md` in the worker branch.
 - Engineering implementation reported in [PR #4](https://github.com/stupidniao/run-mon/pull/4), head `256d20ea5b88186ee1d241451280b22a40cb169e`; Web and Android CI run `48013978283` passed and the controller verified its APK hash/config.
 - Controller initial review: changes requested for post-style tile-error handling and the Manifest cleartext guard; **not accepted or merged**. See [review evidence](../reviews/2026-12-08-task-2-review.md).
-- Active documentation/fix follow-up: `ctx_a9351930410e`, task `task_6df01c647d73`, same worker/worktree. Feedback `msg_24a166022844` requests fixes, current-head CI/APK and renewed review.
+- Documentation follow-up `ctx_a9351930410e`, task `task_6df01c647d73`, completed as head `ac0d828c412683c517415b8badd6cfa762874bf1`; worker reports CI `48014610786` passed. This docs-only merge does not address the two code findings. Feedback `msg_24a166022844` is now running as follow-up `ctx_04521d8c985b` in the same worker/worktree; fixes, current-head CI/APK and renewed review remain required.
 - Physical device: unavailable; all handset install/WebView/GPU/lifecycle/upgrade/Live Reload checks pending.
 - Regional requirement: mainland China and overseas; actual field/network verification pending.
 
