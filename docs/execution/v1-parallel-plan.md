@@ -29,16 +29,16 @@ Each arrow means **controller acceptance and observed remote PR merge**, not onl
 
 Run: `run_cec8d28439d8` (created for Task 2; expanded by the user's parallel-task request). Original remote baseline: `d909eb3fd084d3738be417bc23f5e8f87feb9c65`. Task 2 started from committed controller documentation `82e9aa5b8f6d3bbcca02b8ed8392cc648b1c1b84`. New initial workers start from the committed `orchestrate/v1-parallel-tasks` branch containing this plan; no unreviewed application prerequisite is shared.
 
-| Phase | Orca task           | Start condition / controller gate                              | Brief                                                   | Current state                                              |
-| ----- | ------------------- | -------------------------------------------------------------- | ------------------------------------------------------- | ---------------------------------------------------------- |
-| 2     | `task_3f00aedb834c` | Already authorized APK-first                                   | [Android/map](../tasks/task-02-android-map.md)          | PR #4 MERGED `ad30dbc`; Task 2 delivered                   |
-| 3     | `task_2668dc77439f` | Independent of Task 2                                          | [GPX](../tasks/task-03-gpx.md)                          | PR #6 MERGED `4d4e6e5e`; Task 3 delivered                  |
-| 5A    | `task_883e7a37d38a` | Independent clock and controlled UI                            | [Playback](../tasks/task-05a-playback.md)               | PR #5 MERGED `7cf996c`; Task 5A delivered                  |
-| 4A    | `task_222febd2c3b8` | Task 3 merged; `gate_6b7085fb1361`                             | [Web storage](../tasks/task-04a-web-storage.md)         | PR #8 MERGED `a309b17`; Web adapter accepted              |
-| 5B    | `task_ec5e259d4d30` | Task 3 merged; `gate_54e498fdd627`                             | [Replay geometry](../tasks/task-05b-replay-geometry.md) | PR #7 MERGED `47d3eed`; Task 5B delivered                  |
+| Phase | Orca task           | Start condition / controller gate                              | Brief                                                   | Current state                                                           |
+| ----- | ------------------- | -------------------------------------------------------------- | ------------------------------------------------------- | ----------------------------------------------------------------------- |
+| 2     | `task_3f00aedb834c` | Already authorized APK-first                                   | [Android/map](../tasks/task-02-android-map.md)          | PR #4 MERGED `ad30dbc`; Task 2 delivered                                |
+| 3     | `task_2668dc77439f` | Independent of Task 2                                          | [GPX](../tasks/task-03-gpx.md)                          | PR #6 MERGED `4d4e6e5e`; Task 3 delivered                               |
+| 5A    | `task_883e7a37d38a` | Independent clock and controlled UI                            | [Playback](../tasks/task-05a-playback.md)               | PR #5 MERGED `7cf996c`; Task 5A delivered                               |
+| 4A    | `task_222febd2c3b8` | Task 3 merged; `gate_6b7085fb1361`                             | [Web storage](../tasks/task-04a-web-storage.md)         | PR #8 MERGED `a309b17`; Web adapter accepted                            |
+| 5B    | `task_ec5e259d4d30` | Task 3 merged; `gate_54e498fdd627`                             | [Replay geometry](../tasks/task-05b-replay-geometry.md) | PR #7 MERGED `47d3eed`; Task 5B delivered                               |
 | 4B    | `task_802713fd0661` | Tasks 2 engineering + 4A merged; `gate_b79002314126`           | [Native storage](../tasks/task-04b-native-storage.md)   | Ready after gate resolution; physical-device acceptance remains pending |
-| 6     | `task_a0d647a47c59` | Tasks 2 engineering + 4B + 5A + 5B merged; `gate_ca9b1e582289` | [Integration](../tasks/task-06-integration.md)          | Queued; waits Task 4B; 2/5A/5B merged                      |
-| 7     | `task_f0834a62ca14` | Task 6 merged; `gate_f9fad39a20a0`                             | [Validation](../tasks/task-07-validation.md)            | Queued, not dispatched                                     |
+| 6     | `task_a0d647a47c59` | Tasks 2 engineering + 4B + 5A + 5B merged; `gate_ca9b1e582289` | [Integration](../tasks/task-06-integration.md)          | Queued; waits Task 4B; 2/5A/5B merged                                   |
+| 7     | `task_f0834a62ca14` | Task 6 merged; `gate_f9fad39a20a0`                             | [Validation](../tasks/task-07-validation.md)            | Queued, not dispatched                                                  |
 
 Pending gates belong to the controller and do not request new user approval. Resolve only with prerequisite PR URLs, accepted head/merge SHAs and passing validation. If review finds problems, send fixes to the owning worker; do not resolve dependent gates or label a worker report as accepted.
 
