@@ -1,0 +1,14 @@
+# Task 4A: Repository port, shared contract, and Dexie
+
+Queued assignment; controller must resolve the Task 3 review/merge gate and refresh the baseline before launch. Follow [parallel worker rules](parallel-worker-rules.md). Read original [Task 4](../superpowers/plans/2026-12-08-runmon-v1-initialization.md#task-4-atomic-local-repositories-and-persistence-gate) and V1 design. Deliver working Web storage, tests/evidence, docs, and a PR; no SQLite, Capacitor, App/import UI, or native CI changes.
+
+Own `packages/core/src/{activity.ts,repository.ts,index.ts}` additions for Activity/ActivitySummary/ActivityRepository, and `packages/storage/src/{dexie-repository.ts,dexie-repository.test.ts,repository.contract.ts,migrations.ts,index.ts}` plus consumed package configs. Preserve Task 3's exact ParsedTrack contracts. Write `docs/poc/storage.md`, proposed `docs/adr/ADR-009-local-persistence.md`, `docs/execution/task-4a-report.md`. A focused isolated browser contract runner is allowed without modifying the app entry.
+
+Use the original Task 4 interfaces verbatim: Activity identity is original-byte SHA-256 (`id = sha256`); list returns summaries only, ordered descending importedAtMs then ascending ID, with limit/offset. Define a database-independent `runRepositoryContract(harness: RepositoryHarness): Promise<ContractReport>` with open/reset/failNextWrite/seedLegacyDatabase; no Vitest import in the shared contract. Export concrete adapter factory `createDexieRepository(options: { databaseName: string }): Promise<ActivityRepository>` and test harness separately. Normal production exports must not expose failure injection.
+
+- [ ] Write contract assertions for byte-for-byte raw data and source segments after close/reopen, renamed and concurrent duplicates, summary pagination (no raw/point loading), all-owned-data deletion, mid-transaction write failure rollback, and legacy-fixture migration preserving metadata/raw/segments.
+- [ ] Run tests to failing behavior, implement Dexie tables/schema/migrations and transactional raw/meta/normalized chunks (initial 1000 points each), with database-enforced unique hash. No external raw-file store or Web SQLite/WASM. Use real transactions for atomicity; treat database duplicate races as duplicate status, not partial writes.
+- [ ] Pass shared contract under fake IndexedDB for unit tests and in an actual browser for close/reopen/migration evidence, with repeatable commands. Record browser/version and distinguish mock from browser results. Native durability remains pending.
+- [ ] Run storage tests and `pnpm check`, update docs without promoting native persistence ADR, commit/refresh main/create PR. Controller reviews schema/port before Task 4B starts.
+
+Placement: this machine (local), this project and its existing orchestration Run are set up here.

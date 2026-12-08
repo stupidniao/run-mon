@@ -10,9 +10,9 @@
 
 **Spec:** [V1 GPX replay design](../specs/2026-12-07-v1-replay-design.md), with [technical decisions](../../TECH_DECISION.md) and [technical review](../../reviews/2026-12-08-tech-decision-review.md).
 
-**Status:** Task 1 is delivered through [PR #2](https://github.com/stupidniao/run-mon/pull/2), squash merged into `main` as `73ecf37459c4754c2cd48ea65d39fe16c7acdcc5` after controller review, the requested documentation fix, and successful GitHub Web CI. Check evidence is recorded with pinned Node 24.23.0 and pnpm 11.9.0 in the [pilot record](../../execution/task-1-pilot.md) and [Task 1 report](../../execution/task-1-report.md). Tasks 2–7 and their detailed design defaults remain draft, unstarted, and not authorized by this pilot. The user confirmed replay first and backup/restore afterward. No Android/map/storage/replay PoC has been performed.
+**Status:** Task 1 is delivered through [PR #2](https://github.com/stupidniao/run-mon/pull/2), squash merged into `main` as `73ecf37459c4754c2cd48ea65d39fe16c7acdcc5` after controller review, the requested documentation fix, and successful GitHub Web CI. Check evidence uses pinned Node 24.23.0 and pnpm 11.9.0 in the [pilot record](../../execution/task-1-pilot.md) and [Task 1 report](../../execution/task-1-report.md). Tasks 2–7 are authorized for staged engineering execution through separate DeepSeek workers; the [parallel plan](../../execution/v1-parallel-plan.md) records actual dispatch state and controller review/merge gates. Task 2 is APK-first with phone/region field checks deferred. Design defaults below guide implementation; no Android/map/storage/replay PoC or full V1 acceptance is claimed. Replay precedes backup/restore.
 
-**Pilot progress:** DeepSeek completed Task 1, its review correction, and PR creation in the original worktree. The controller accepted the result, observed successful GitHub CI, and completed the guarded squash merge; the pilot record separates local, remote, and worker evidence. No later task has started.
+**Pilot progress:** DeepSeek completed Task 1, its review correction, and PR creation in the original worktree. The controller accepted the result, observed successful GitHub CI, and completed the guarded squash merge; the pilot record separates local, remote, and worker evidence. Task 2 is now being dispatched under its separate user-approved engineering stage.
 
 **Execution method:** Authorized tasks follow the [Orca and DeepSeek workflow](../../ORCA_WORKFLOW.md): this session coordinates and reviews; `dsh` workers implement, fix, and create PRs from isolated task worktrees. The controller may squash merge to `main` without asking again after accepting the latest head and verifying task validation, required CI, conflicts, and repository rules. Start from a committed baseline containing accepted prerequisite work; record PR/head/checks/merge evidence in the execution/review records. Releases, deployments, and unassigned tasks are not included. Task 1 has verified this remote merge flow.
 
@@ -22,7 +22,7 @@
 - Always keep docs inside the project consistent when making a change; update affected README, PRD, technical decisions, design, plan, and PoC records in the same change.
 - Android first; Web compatibility; local-first; no backend, account, cloud sync, or real-time GPS recording.
 - V1: single-file GPX 1.0/1.1 tracks, local activity list/delete, exact-file SHA-256 deduplication, replay controls, restart/upgrade persistence.
-- Design defaults awaiting review: `30,000 ms` replay; split adjacent timestamp gaps `>300,000 ms`; maximum `20 * 1024 * 1024` bytes and `100,000` points; WGS84 latitude `[-90, 90]`, longitude `[-180, 180]`.
+- Implementation defaults under the authorized staged plan: `30,000 ms` replay; split adjacent timestamp gaps `>300,000 ms`; maximum `20 * 1024 * 1024` bytes and `100,000` points; WGS84 latitude `[-90, 90]`, longitude `[-180, 180]`. Limits and technical acceptance remain subject to actual validation, especially the device stress gate.
 - Preserve raw bytes and original segments; validation requires positive continuous distance after gap splitting. Unknown timestamps stay unknown; malformed timing triggers distance-based playback.
 - No H3, fog, cities, roads, FIT/API, game systems, telemetry overlays, backup/restore UI, offline tile downloads, or premature empty modules.
 - Synthetic fixtures only; default assets original or licensed; do not commit private GPS, credentials, keystores, or private character images.
@@ -40,7 +40,7 @@
 
 ## Sequence and file responsibilities
 
-Tasks 1–2 establish the toolchain and expose Android map risk early. Tasks 3–4 establish the GPX/storage foundation. Tasks 5–7 complete and verify the replay release. Commit after each task's checks pass; keep physical-device gates visibly pending until observed.
+Task 1 establishes the toolchain. Task 2 exposes Android/map risk while Task 3 GPX and Task 5A clock/controls execute independently. After Task 3 review/merge, Task 4A Web storage and Task 5B replay geometry can run; Task 4B native storage also requires Task 2 engineering and Task 4A. Task 6 integrates accepted results, then Task 7 verifies available engineering checks and prepares device acceptance. Map replay wiring from Task 5 belongs to Task 6 during parallel execution. The [parallel ledger and phase briefs](../../execution/v1-parallel-plan.md) refine the original seven-task sequence and own dispatch/gate status. Commit after each task's checks pass; keep physical-device gates visibly pending until observed.
 
 | Location                                        | Responsibility                                                          |
 | ----------------------------------------------- | ----------------------------------------------------------------------- |
@@ -72,6 +72,8 @@ Add package manifests, exports, and strict TypeScript configuration when each pa
 - [x] **Step 5:** Update setup docs and repository context from “no code” to the actual scaffold state; commit as `chore: initialize RunMon web workspace`.
 
 ### Task 2: Packaged Android and early map PoC
+
+**Authorization update (2026-12-08):** The user started Task 2 and chose APK generation first, no physical device for now, and mainland China plus overseas map support. Implement/review/merge the engineering stage with actual Web/native CI and a downloadable APK; keep all physical-device/field acceptance pending and ADR-006 proposed. Do not tick the complete device step or declare the full Task 2 PoC passed from compilation alone. See [assigned brief](../../tasks/task-02-android-map.md) and [execution record](../../execution/task-2-android-map.md). The later user request authorizes Tasks 3–7 in separate workers under the [parallel plan](../../execution/v1-parallel-plan.md); this worker still owns Task 2 only.
 
 **Files:** Create `apps/client/capacitor.config.ts`, generated `apps/client/android/` project and Gradle wrapper; create `apps/client/src/map/{MapView.tsx,map-config.ts,offline-style.json,MapView.test.tsx}`; create `apps/client/scripts/check-native-config.mjs`, `docs/poc/android-map.md`, `docs/adr/ADR-006-map-rendering.md`. Modify client scripts, app, workspace lockfile, and CI.
 

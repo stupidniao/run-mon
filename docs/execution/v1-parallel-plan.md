@@ -1,0 +1,79 @@
+# V1 Parallel Execution and Controller Ledger
+
+Date: 2026-12-08. Controller-owned, read-only to implementation workers.
+
+## Authorization and execution policy
+
+The user authorized orchestration of the remaining V1 tasks across separate DeepSeek workers, then said to continue. This extends the Task 2 Run to Tasks 3–7, using the existing V1 design/plan as implementation defaults and the phase briefs below as file/interface boundaries. The controller plans, dispatches, reviews and squash merges; `dsh` workers implement, test, fix, and create PRs. No repeated merge permission is needed under the standing policy. Release publication, deployment, backup/restore and later exploration/game scope remain outside this authorization.
+
+No physical phone is currently available. APK-first engineering work proceeds; physical performance, lifecycle, upgrade, GPU/WebView and mainland/overseas field checks stay pending. Neither an engineering merge nor successful APK compilation accepts a device PoC or completes V1.
+
+## Dependency graph
+
+```mermaid
+flowchart LR
+  T2[Task 2 Android and map] --> T4B[Task 4B SQLite]
+  T3[Task 3 GPX] --> T4A[Task 4A Dexie and contract]
+  T3 --> T5B[Task 5B replay geometry]
+  T4A --> T4B
+  T2 --> T6[Task 6 integration]
+  T4B --> T6
+  T5A[Task 5A clock and controls] --> T6
+  T5B --> T6
+  T6 --> T7[Task 7 acceptance tooling]
+```
+
+Each arrow means **controller acceptance and observed remote PR merge**, not only Orca task completion. Initial concurrency is three implementation workers: existing Task 2 plus new Task 3 and Task 5A. Keep at most three implementation assignments active; use freed capacity for ready phases after resolving their gates. Review and merges are serialized by the controller.
+
+## Task registry
+
+Run: `run_cec8d28439d8` (created for Task 2; expanded by the user's parallel-task request). Original remote baseline: `d909eb3fd084d3738be417bc23f5e8f87feb9c65`. Task 2 started from committed controller documentation `82e9aa5b8f6d3bbcca02b8ed8392cc648b1c1b84`. New initial workers start from the committed `orchestrate/v1-parallel-tasks` branch containing this plan; no unreviewed application prerequisite is shared.
+
+| Phase | Orca task           | Start condition / controller gate                              | Brief                                                   | Current state                                      |
+| ----- | ------------------- | -------------------------------------------------------------- | ------------------------------------------------------- | -------------------------------------------------- |
+| 2     | `task_3f00aedb834c` | Already authorized APK-first                                   | [Android/map](../tasks/task-02-android-map.md)          | Dispatched, `ctx_d926c6bc560d`; no accepted PR yet |
+| 3     | `task_2668dc77439f` | Independent of Task 2                                          | [GPX](../tasks/task-03-gpx.md)                          | Ready; startup receipt pending                     |
+| 5A    | `task_883e7a37d38a` | Independent clock and controlled UI                            | [Playback](../tasks/task-05a-playback.md)               | Ready; startup receipt pending                     |
+| 4A    | `task_222febd2c3b8` | Task 3 merged; `gate_6b7085fb1361`                             | [Web storage](../tasks/task-04a-web-storage.md)         | Queued, not dispatched                             |
+| 5B    | `task_ec5e259d4d30` | Task 3 merged; `gate_54e498fdd627`                             | [Replay geometry](../tasks/task-05b-replay-geometry.md) | Queued, not dispatched                             |
+| 4B    | `task_802713fd0661` | Tasks 2 engineering + 4A merged; `gate_b79002314126`           | [Native storage](../tasks/task-04b-native-storage.md)   | Queued, not dispatched                             |
+| 6     | `task_a0d647a47c59` | Tasks 2 engineering + 4B + 5A + 5B merged; `gate_ca9b1e582289` | [Integration](../tasks/task-06-integration.md)          | Queued, not dispatched                             |
+| 7     | `task_f0834a62ca14` | Task 6 merged; `gate_f9fad39a20a0`                             | [Validation](../tasks/task-07-validation.md)            | Queued, not dispatched                             |
+
+Pending gates belong to the controller and do not request new user approval. Resolve only with prerequisite PR URLs, accepted head/merge SHAs and passing validation. If review finds problems, send fixes to the owning worker; do not resolve dependent gates or label a worker report as accepted.
+
+## Ownership and interface boundaries
+
+| Phase | Exclusive implementation area                                                            | Downstream contract                                                         |
+| ----- | ---------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| 2     | Android project, Capacitor safety, MapLibre PoC, App PoC wiring, native CI               | Packaged build commands and MapView synthetic-track interface               |
+| 3     | Core track types, activity-engine GPX, geo-engine segments, synthetic fixtures           | ParsedTrack, parseGpx, splitTrack exactly as Task 3 brief                   |
+| 5A    | Client features/replay clock and ReplayControls only                                     | Scheduler-injected controller and controlled props exactly as Task 5A brief |
+| 4A    | Core repository port, storage shared suite, Dexie and Web migrations                     | ActivityRepository, runRepositoryContract, createDexieRepository            |
+| 5B    | Geo-engine replay preparation/sampling                                                   | Immutable ReplayTimeline and indexed ReplayFrame                            |
+| 4B    | SQLite adapter, platform repository factory, isolated native storage harness             | Same repository semantics on Android; native/debug guards                   |
+| 6     | App/product flow, file/hash/lifecycle adapters, worker transport, map replay wiring, E2E | Working import/library/replay integration using accepted APIs               |
+| 7     | Acceptance/release guards, private-data-free debug metrics, performance/upgrade handoff  | verify:v1 plus truthful automated/manual evidence                           |
+
+Task 5 is split into 5A/5B; its map renderer integration moves to Task 6, so it cannot conflict with Task 2. Task 4 is split into independently reviewable Web contract/adapter and Android adapter/harness. Task 3 owns source track types before Task 4A extends them. No worker writes controller ledgers or implements a sibling phase.
+
+Shared manifests, lockfile, README and current-state docs can still overlap. Before PR readiness each worker must fetch/merge latest main into its own branch, preserve already accepted changes and global authorization, resolve conflicts, and rerun checks. The controller serializes merges and rechecks a changed head. Never force-push, remove another worker's tests, or regenerate a lockfile that drops accepted dependencies. See [parallel worker rules](../tasks/parallel-worker-rules.md).
+
+## Controller resume checklist
+
+- [x] Create a new controller branch before edits and write bounded briefs/interfaces.
+- [x] Register all phase tasks and dependency IDs in the existing local Run.
+- [x] Record every downstream review/merge gate and verify only Tasks 3/5A are initially ready.
+- [ ] Commit consistent dispatch documents and inspect every initial startup receipt.
+- [ ] Notify Task 2 of sibling ownership and expanded global authorization; its assignment remains Task 2 only.
+- [ ] Record actual new worker identities/worktrees/dispatches from receipts.
+- [ ] On Orca wake, handle the named check or complete message; read questions/reports and review exact latest PR heads. No status polling or wait loops.
+- [ ] After each accepted remote merge, record PR/head/CI/merge evidence, refresh queued specs against concrete APIs, and commit a launch baseline containing all prerequisite merges. Queued specs are snapshots: explicitly direct the worker to the versioned current brief and any API corrections when launching; if scope/dependencies change materially, register a replacement task and preserve the old record.
+- [ ] Resolve that phase's gate and dispatch the ready task in a fresh Orca child worktree. The controller owns all gate resolutions; ordinary completion never bypasses them.
+- [ ] Keep per-task reports, PR state, main docs and this ledger consistent. Preserve all physical acceptance items as pending until actual evidence exists.
+
+## Evidence and limitations
+
+This is a dispatch plan, not an implementation/acceptance report. Only Task 1 is remotely delivered. Task 2 is in flight; all newly registered phases have no implementation acceptance yet. Per-worker reports use `docs/execution/task-3-report.md`, `task-5a-report.md`, `task-4a-report.md`, `task-5b-report.md`, `task-4b-report.md`, `task-6-report.md`, `task-7-report.md`. The controller adds review/PR/merge records after receiving actual evidence.
+
+Pre-dispatch checks on the documentation baseline: pinned Node/pnpm `pnpm check` passed (format, lint, typecheck, 3 existing shell tests, production Web build). `git diff --check` and local Markdown-link validation passed. The Orca registry showed only Tasks 3 and 5A ready, Task 2 dispatched, and all five downstream phases blocked by controller gates. These checks validate the dispatch baseline, not the unimplemented features.
