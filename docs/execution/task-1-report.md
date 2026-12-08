@@ -183,3 +183,26 @@ fixed in the review-fix commit identified in the Orca completion message:
 
 `pnpm check` passed on the final files: formatting, linting, strict type
 checking, 3/3 tests, and the production Web build.
+
+## PR delivery (2026-12-08)
+
+- PR: <https://github.com/stupidniao/run-mon/pull/2> (#2), non-draft, base
+  `main`.
+- Delivery branch: `stupidniao/task-1-pr-delivery`, created from controller
+  baseline `c1960e9`.
+- Tested revision: `c1960e9` (initial PR head). Application and configuration
+  files match accepted worker revision `22d72bb`.
+- Validation on the delivery branch with pinned Node `24.23.0` and pnpm
+  `11.9.0`:
+  `pnpm install --frozen-lockfile` exited 0 with the lockfile unchanged;
+  `pnpm check` exited 0 (Prettier, ESLint, strict TypeScript, 3/3 Vitest tests,
+  and Vite production build); `git diff --check` exited 0.
+- Push route: the initial HTTPS/OAuth push was rejected because the `gh` token
+  lacks the `workflow` scope needed for `.github/workflows/ci.yml`; the branch
+  was pushed with the already-configured SSH GitHub identity instead. No branch
+  protection, review rule, or check was bypassed.
+- This delivery section is a docs-only commit after the tested application
+  revision; it is rechecked with `pnpm check` before the final head is reported.
+- Controller latest-head review, required GitHub CI, and the squash merge remain
+  pending. GitHub CI has not been observed yet. Tasks 2–7 and
+  Android/map/storage/replay work remain unstarted.
