@@ -14,7 +14,7 @@
 
 **Pilot progress:** DeepSeek completed Task 1 and one review correction in the original worktree. The controller accepted the result and integrated the commits locally; the pilot record separates final integration checks from the worker's earlier checks. No later task has started.
 
-**Execution method:** Future authorized tasks follow the [Orca and DeepSeek workflow](../../ORCA_WORKFLOW.md): this session coordinates and reviews; `dsh` workers implement and fix in isolated task worktrees. Start from a committed baseline containing accepted prerequisite work, and keep controller acceptance in the task's execution/review records.
+**Execution method:** Future authorized tasks follow the [Orca and DeepSeek workflow](../../ORCA_WORKFLOW.md): this session coordinates and reviews; `dsh` workers implement, fix, and create PRs from isolated task worktrees. The controller may squash merge to `main` without asking again after accepting the latest head and verifying task validation, required CI, conflicts, and repository rules. Start from a committed baseline containing accepted prerequisite work; record PR/head/checks/merge evidence in the execution/review records. Releases, deployments, and unassigned tasks are not included. Task 1 remains a completed local-only pilot, not a claim of remote PR verification.
 
 ## Global Constraints
 

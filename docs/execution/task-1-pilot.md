@@ -8,6 +8,8 @@ The user authorized Task 1 only to exercise Orca dispatch → DeepSeek implement
 
 This file is the historical proof of that pilot. The reusable steps and new-session handoff are in [Orca and DeepSeek workflow](../ORCA_WORKFLOW.md); root `AGENTS.md` directs future work to that procedure.
 
+After the pilot, the user approved a prospective default: assigned-task PRs may be squash merged to `main` by the controller after latest-head review, task validation, required CI, and repository rules pass, without repeated confirmation. That rule does not alter this record's local-only outcome or claim that Task 1 has a remote PR.
+
 ## State
 
 - Controller/integration branch: `integration/task-1-web-foundation`, continued through `orchestrate/task-1-pilot`, `orchestrate/task-1-pilot-resume`, and `review/task-1-web-foundation`.

@@ -268,6 +268,8 @@ V1 测试：GPX、文件限制、原始哈希去重、事务回滚、分段与�
 
 Vite 浏览器开发；Capacitor Live Reload 真机验证；修改原生插件或配置时重新构建。
 
+任务交付采用已确认的 [Orca/DeepSeek 流程](ORCA_WORKFLOW.md)：DeepSeek 实现、验证并提交 PR；主控 review 最新 head，任务验收、必需 CI、冲突检查和仓库分支/审批规则全部满足后，直接 Squash merge 到 `main`，不重复询问合并许可。新提交需复查，不绕过保护；发布、部署和未分配任务仍单独授权。Task 1 只验证了本地闭环，远端 PR 流程尚未实测。
+
 ```text
 Code → Lint → Type Check → Unit Test → Web Build → E2E
 → Android Build → Real Device Test → Release APK

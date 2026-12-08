@@ -32,7 +32,7 @@ pnpm dev
 
 The pilot exercised Orca dispatch, DeepSeek implementation, controller review, a DeepSeek correction, and local integration. Its initial provider-route blocker was resolved by selecting the existing DeepSeek account model; see the execution record for details.
 
-For subsequent tasks or a new controller session, follow the [Orca and DeepSeek workflow](docs/ORCA_WORKFLOW.md). It covers task handoff, review/fix loops, baseline selection, and recovery. The workflow and current acceptance records are local until their branch is explicitly pushed or otherwise synchronized.
+For subsequent tasks or a new controller session, follow the [Orca and DeepSeek workflow](docs/ORCA_WORKFLOW.md). For authorized tasks, DeepSeek creates the PR and the controller squash merges into `main` after accepting the latest head and verifying task validation, required CI, conflict status, and repository rules; no repeated merge confirmation is needed. Releases and deployments remain separately authorized. Task 1 and these records are still local: the new delivery policy does not mean a remote PR has already been created or merged.
 
 ## Project documents
 
