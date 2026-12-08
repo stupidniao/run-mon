@@ -8,11 +8,13 @@ The repository contains the Task 1 Web workspace: a pnpm/TypeScript monorepo wit
 
 Task 5A's reusable playback clock and controlled `ReplayControls` component are delivered through [PR #5](https://github.com/stupidniao/run-mon/pull/5), squash merge `7cf996c`, after controller corrections, 56 passing tests, and Web CI. They are not wired into the app yet; geometry and the complete replay screen follow in Tasks 5B/6.
 
-Task 2 engineering delivery is implemented on a task branch/PR: a Capacitor Android project, packaged-resource safety guards, a MapLibre synthetic-route map PoC for mainland-China and overseas fixtures, an offline plain-color fallback, and a GitHub Actions job that builds a debug APK. Web and Android CI pass on the review-fix head; the internal debug-signed APK (`app-debug.apk`; not release-signed) is uploaded as the `runmon-android-debug-apk` artifact. It is not a release or deployment. Task 2 is in review correction, and Task 3 GPX is also in review correction. Tasks 2–7 are authorized for staged engineering execution through Orca/DeepSeek; downstream phases follow accepted prerequisite PR merges. **Physical-device, WebView/GPU, mainland/overseas field, storage, and replay PoCs remain pending** because no phone is available for this stage, and ADR-006 stays `Proposed`. See [Android/map PoC](docs/poc/android-map.md), [ADR-006](docs/adr/ADR-006-map-rendering.md), the [Task 2 report](docs/execution/task-2-report.md), the [Task 5A report](docs/execution/task-5a-report.md), and the [parallel execution ledger](docs/execution/v1-parallel-plan.md). V1's remaining detailed design is draft; this Web shell plus map preview is not the V1 app. Backup and restore follow the first replay release. The controller dispatches, reviews, and merges; DeepSeek implements in isolated task worktrees.
+Task 3 engineering adds the pure `@runmon/core`, `@runmon/activity-engine`, and `@runmon/geo-engine` packages, small synthetic GPX fixtures, and parser/segment tests documented in the [Task 3 implementation report](docs/execution/task-3-report.md). Task 3 code is merged into `main` through [PR #6](https://github.com/stupidniao/run-mon/pull/6), with controller acceptance records still being finalized. Import UI, file selection, storage, and replay wiring are not implemented yet, so the shell still does not import GPX.
+
+Task 2 engineering delivery is implemented on a task branch/PR: a Capacitor Android project, packaged-resource safety guards, a MapLibre synthetic-route map PoC for mainland-China and overseas fixtures, an offline plain-color fallback, and a GitHub Actions job that builds a debug APK. Web and Android CI pass on the review-fix head; the internal debug-signed APK (`app-debug.apk`; not release-signed) is uploaded as the `runmon-android-debug-apk` artifact. It is not a release or deployment. Task 2 is in review correction. Tasks 2–7 are authorized for staged engineering execution through Orca/DeepSeek; downstream phases follow accepted prerequisite PR merges. **Physical-device, WebView/GPU, mainland/overseas field, storage, and replay PoCs remain pending** because no phone is available for this stage, and ADR-006 stays `Proposed`. See [Android/map PoC](docs/poc/android-map.md), [ADR-006](docs/adr/ADR-006-map-rendering.md), the [Task 2 report](docs/execution/task-2-report.md), the [Task 5A report](docs/execution/task-5a-report.md), and the [parallel execution ledger](docs/execution/v1-parallel-plan.md). V1's remaining detailed design is draft; this Web shell plus map preview is not the V1 app. Backup and restore follow the first replay release. The controller dispatches, reviews, and merges; DeepSeek implements in isolated task worktrees.
 
 ## Getting started
 
-Task 2 and Task 3 have open PRs with controller-requested corrections; device and target-region checks remain pending. See [Task 2 execution](docs/execution/task-2-android-map.md), the [Task 2 report](docs/execution/task-2-report.md), and the [parallel plan](docs/execution/v1-parallel-plan.md).
+Task 2 remains in review correction; Task 3 acceptance records are still being updated. Device and target-region checks remain pending. See [Task 2 execution](docs/execution/task-2-android-map.md), the [Task 2 report](docs/execution/task-2-report.md), and the [parallel plan](docs/execution/v1-parallel-plan.md).
 
 Prerequisites:
 
@@ -39,6 +41,7 @@ Live Reload (development-only), and pending device checklist.
 - `pnpm test` — run unit tests for each workspace package.
 - `pnpm build` — build the production Web client.
 - `pnpm format:check` — check formatting with Prettier.
+- `pnpm generate:fixtures` — generate a larger deterministic synthetic GPX file under the ignored `fixtures/gpx/generated/` directory (see [fixture notes](fixtures/gpx/README.md)).
 - `pnpm check` — run formatting, linting, type checking, unit tests, and the Web build in order; any failure fails the command.
 - `pnpm android:sync` — build the Web client, validate the evaluated Capacitor config, sync the Android project, then validate the generated packaged config and manifest.
 - `pnpm android:build` — run the Android toolchain preflight, then `android:sync`, then a Gradle debug APK build. Fails with prerequisite instructions when JDK/SDK tooling is missing.
@@ -76,6 +79,8 @@ The pilot exercised Orca dispatch, DeepSeek implementation, controller review, a
 - [Android package and map PoC record](docs/poc/android-map.md)
 - [ADR-006: MapLibre map rendering (proposed)](docs/adr/ADR-006-map-rendering.md)
 - [Task 2 implementation report](docs/execution/task-2-report.md)
+- [Task 3 implementation report](docs/execution/task-3-report.md)
+- [Synthetic GPX fixtures](fixtures/gpx/README.md)
 - [Task 5A implementation report](docs/execution/task-5a-report.md)
 - [V1 parallel execution, task registry and gates](docs/execution/v1-parallel-plan.md)
 - [Shared parallel worker rules](docs/tasks/parallel-worker-rules.md)

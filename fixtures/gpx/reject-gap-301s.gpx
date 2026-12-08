@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="RunMon synthetic fixtures" xmlns="http://www.topografix.com/GPX/1/1">
+  <trk>
+    <trkseg>
+      <trkpt lat="0" lon="0"><time>2026-01-01T00:00:00Z</time></trkpt>
+      <trkpt lat="0" lon="0.001"><time>2026-01-01T00:05:01Z</time></trkpt>
+    </trkseg>
+  </trk>
+</gpx>

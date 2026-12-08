@@ -210,13 +210,13 @@ ignored.
 
 ## Local implementation evidence
 
-| Check                             | Result                                                                                                                              |
-| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| Focused Vitest suite              | 18 tests pass (map helpers, fixtures, view behavior, native-config guard)                                                           |
-| Full `pnpm check`                 | Passes: format, lint, strict typecheck, 82 workspace tests after merging main's Task 5A suite (29 Task 2-era), production Web build |
-| `pnpm android:sync`               | Passes; validates source and generated packaged config/manifest                                                                     |
-| `pnpm android:build` on this host | Fails in preflight with "No Java runtime" and "No Android SDK" (expected)                                                           |
-| Local Gradle/native compilation   | Not run; no local JDK/SDK. CI Gradle build is the intended APK evidence                                                             |
+| Check                             | Result                                                                                                                                           |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Focused Vitest suite              | 18 tests pass (map helpers, fixtures, view behavior, native-config guard)                                                                        |
+| Full `pnpm check`                 | Passes: format, lint, strict typecheck, 170 workspace tests after merging main's Task 5A and Task 3 suites (29 Task 2-era), production Web build |
+| `pnpm android:sync`               | Passes; validates source and generated packaged config/manifest                                                                                  |
+| `pnpm android:build` on this host | Fails in preflight with "No Java runtime" and "No Android SDK" (expected)                                                                        |
+| Local Gradle/native compilation   | Not run; no local JDK/SDK. CI Gradle build is the intended APK evidence                                                                          |
 
 ### Headless-Chrome observation (2026-12-08)
 

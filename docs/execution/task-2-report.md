@@ -44,8 +44,11 @@ were resolved to retain both Task 2 state and the Task 5A/main authorization; th
 final branch therefore also runs main's playback tests. Controller review/docs
 baseline `aa699f5` (Task 2/3/5A review records and Task 5A delivery status) was then
 merged before final readiness; controller-owned records were preserved unchanged.
-Post-fix head/CI/APK values are recorded in the Orca completion message and PR
-checks.
+Latest `origin/main` `4d4e6e5` (Task 3 PR #6, pure GPX/core/geo packages) was then
+merged; package/lockfile conflicts were resolved preserving both accepted dependency
+sets, and the final branch runs 170 tests across 9 files. Task 3 acceptance records
+are still being finalized and are not claimed here. Post-fix head/CI/APK values are
+recorded in the Orca completion message and PR checks.
 
 Not delivered or not verified: physical-device install/launch, Android WebView/GPU
 behavior, lifecycle, same-signature upgrade, mainland/overseas field network and
@@ -209,15 +212,17 @@ instance, repeated-error suppression, retry recovery, and disposed-map silence.
 
 ### Full suite
 
-On the final branch after merging latest `origin/main` (Task 5A PR #5):
+On the final branch after merging latest `origin/main` (Task 5A PR #5 and Task 3
+PR #6):
 
 ```text
-Test Files  7 passed (7)
-Tests       82 passed (82)
+apps/client              Test Files  7 passed (7)   Tests  82 passed (82)
+packages/geo-engine      Test Files  1 passed (1)   Tests  11 passed (11)
+packages/activity-engine Test Files  1 passed (1)   Tests  77 passed (77)
 ```
 
-The Task 2-era suite before that main merge was 29 tests in 5 files; the merge added
-main's accepted playback clock/control tests without changing Task 2 tests.
+The Task 2-era suite was 29 tests in 5 files; main's Task 5A playback tests and Task 3
+parser/segment tests were added without changing Task 2 tests.
 
 Task 1's three shell assertions still pass; `App.test.tsx` adds map-section and
 attribution checks. `MapView.test.tsx` covers:
@@ -245,7 +250,7 @@ text.
 | `pnpm format:check`                              | Pass                                                                                                                                            |
 | `pnpm lint`                                      | Pass; generated Android Web copies/build dirs narrowly excluded                                                                                 |
 | `pnpm typecheck`                                 | Pass; strict TypeScript                                                                                                                         |
-| `pnpm test`                                      | Pass; 82/82 tests in 7 files on the final branch (29 Task 2-era + main's Task 5A suite)                                                         |
+| `pnpm test`                                      | Pass; 170/170 tests in 9 files on the final branch (29 Task 2-era + main's Task 5A and Task 3 suites)                                           |
 | `pnpm build`                                     | Pass; Vite production build                                                                                                                     |
 | `pnpm check`                                     | Pass (exit 0); format → lint → typecheck → test → build                                                                                         |
 | `pnpm android:sync`                              | Pass; source config guard → `cap sync android` → generated config/manifest guard                                                                |
@@ -407,6 +412,9 @@ Not performed; no device is available. See
   merge commit and final CI/APK are reported through Orca.
 - Controller review/docs baseline `aa699f5` merged after the review fixes; the merge
   commit is reported through Orca and adds controller-owned review records only.
+- Latest `origin/main` `4d4e6e5` (Task 3 PR #6) merged before final readiness; the
+  lockfile was regenerated with both accepted dependency sets and final CI/APK are
+  reported through Orca.
 - Final report/CI-link commit: recorded in the Orca completion message.
 - PR: <https://github.com/stupidniao/run-mon/pull/4> (base `main`, non-draft).
 
