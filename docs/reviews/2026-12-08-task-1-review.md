@@ -31,3 +31,7 @@ The worker supplied expected missing-App RED output, 3/3 passing UI tests, a suc
 The original DeepSeek worker completed the correction in the same worktree. The controller cherry-picked implementation, report, and correction as `295e07d`, `9e58d46`, and `2822dcb` onto `integration/task-1-web-foundation`, preserving its orchestration/review history. Application and configuration files match the reviewed worker revision; integration reconciliation is limited to documentation. No push, default-branch merge, publication, worktree deletion, or later task is part of this acceptance.
 
 Final integration verification passed: frozen installation and `pnpm check` exited 0 with 3/3 tests and a successful production build; local Markdown links/fences and the repaired table structure passed inspection. The controller accepts Task 1 as complete. GitHub CI and Android/device verification remain outside this task's observed evidence.
+
+## Remote delivery extension
+
+The user subsequently required the worker-created PR and controller-merge flow to be completed for Task 1 as well. The acceptance above records the local implementation review; final remote delivery is now pending an actual PR, latest-head review, GitHub CI and branch-rule checks, and observed squash merge. Track PR/head/merge evidence in the pilot ledger. No additional application feature or Task 2 is included.

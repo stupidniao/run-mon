@@ -2,7 +2,7 @@
 
 更新时间：2026-12-08。适用 RunMon。Task 1 已实际验证「主控分发 → DeepSeek 实现 → 主控 review → DeepSeek 修正 → 本地整合 → 整合检查」完整闭环。后续任务沿用此流程，不需要重新设计协作方式。
 
-用户随后确认：后续已授权任务默认由 DeepSeek 提交 PR，主控 review 最新提交；任务验证、必需 CI、冲突检查及仓库规则均满足后，由主控 Squash merge 到 `main`，无需逐次确认。该 PR 收尾规则已获授权，尚未以远端 PR 实测；Task 1 的本地试运行记录保持原样。
+用户随后确认：已授权任务默认由 DeepSeek 提交 PR，主控 review 最新提交；任务验证、必需 CI、冲突检查及仓库规则均满足后，由主控 Squash merge 到 `main`，无需逐次确认。用户进一步要求把该流程用于 Task 1 收尾；原 worker 正在补齐 PR 交付，当前远端状态见执行记录。本地试运行证据保留为历史，不再作为跳过 PR 的例外。
 
 ## 你怎样启动下一个任务
 
@@ -36,6 +36,7 @@
 - 遵守 required reviews、branch protection 和 merge queue。主控的本地 review 不能冒充 GitHub 要求的另一位审批人；同一 GitHub 账号不能给自己的 PR 提供独立审批。遇到规则阻塞时记录原因，不使用管理员绕过。
 - 命令行合并时使用与本机 CLI 匹配的 head 校验参数，例如 `gh pr merge <PR> --squash --match-head-commit <已审阅SHA>`；仓库若要求 merge queue，遵守其流程，排队或启用自动合并不等于已实际合并。
 - Review/执行记录保存 PR URL、base/head SHA、检查结果、审阅结论、最终 merge commit；只有观察到合并完成才标记交付。分支和 worktree 的删除不属于默认合并动作。
+- 本地整合、worker 报告完成、PR 已创建或进入合并队列，都只是中间状态。需要 PR 交付的任务，只有核验远端 `MERGED` 和 merge commit 后才向用户报告完成；若未合并，明确报告尚未完成的门槛。
 
 Task 1 采用「一个实现 worker + 主控 review」；不需要额外 reviewer worker。后续只有互不冲突的任务才考虑并行，并分别使用 worktree、明确共同接口和整合顺序。
 
@@ -55,7 +56,7 @@ Task 1 采用「一个实现 worker + 主控 review」；不需要额外 reviewe
 
 ## 启动和恢复时的检查
 
-- **基准分支：** Task 1 的已验收代码在本地 `integration/task-1-web-foundation`，目前没有推到远端或合到 `main`。后续应使用包含该验收结果及最新必要文档的提交，不能默认从旧 `origin/main` 创建 worker。每次重新检查实际分支和 SHA。
+- **基准分支：** Task 1 最初只整合到本地 `integration/task-1-web-foundation`，现补齐 PR 交付。后续应使用执行记录中包含验收结果及最新必要文档的提交，核对远端是否已合并，不能默认旧 `origin/main` 已有全部代码。每次重新检查实际分支和 SHA。
 - **DeepSeek 路由：** 本次成功使用 `dsh` 的账号模型 `DeepSeek-V4.1-Flash`，High effort。发现模型列表不等于认证成功；确认 worker 实际选中了可用账号/凭证对应的 provider。Task 1 的旧 session 固定在 `deepseek-official` API-key 路由，改选已登录账号模型后才恢复。不要把 API Key 放进聊天、任务单、仓库或日志。
 - **运行状态：** 用 `worker-show`、`worker-read` 检查原 Dispatch。没有输出或超时不能证明进程已退出；不要盲目重试、取消或创建替代 worker。原因未改变时不要重复相同启动。
 - **主控记账：** 验收状态写入版本化执行/review 记录。`task-update --note` 仅供 active worker 使用，主控不能用它给已完成任务补验收注释。Orca 的任务完成状态和项目 review 验收状态分别记录。
@@ -69,6 +70,6 @@ Task 1 采用「一个实现 worker + 主控 review」；不需要额外 reviewe
 - [DeepSeek 报告](execution/task-1-report.md)：实现、先失败后通过的测试证据、干净源码安装和浏览器观察。
 - [主控 review](reviews/2026-12-08-task-1-review.md)：发现的问题、原 worker 修正及最终接受。
 
-这次验证的是上述本地协作闭环和 Task 1 Web 基础，不代表远端 PR 合并或后续 Android、地图、存储、回放任务已经实测。当前代码与记录仍只在本地分支；后续任务按新授权的 PR 流程交付，需要核对实际远端同步状态，不能把规则确认视为已推送或已合并。
+Task 1 已验证本地协作闭环和 Web 基础，并正补齐远端 PR 流程；以执行记录保存的实际状态和证据为准。后续 Android、地图、存储、回放任务仍未验证，不能把规则确认视为已推送或已合并。
 
 参考：[Orca orchestration 文档](https://orca.dev/docs/cli/orchestration)。运行时以本机随包指南及命令回执为准。

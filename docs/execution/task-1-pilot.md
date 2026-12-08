@@ -4,11 +4,11 @@ Date: 2026-12-08.
 
 ## Authorization and ownership
 
-The user authorized Task 1 only to exercise Orca dispatch → DeepSeek implementation → controller review → fixes if needed → integration. Later tasks remain unstarted. The controller owns this record and integration; a DeepSeek Harness worker owns implementation and its report. No push, default-branch merge, publication, or Android installation is included.
+The original Task 1 authorization exercised Orca dispatch → DeepSeek implementation → controller review → fixes if needed → local integration. The user subsequently confirmed controller-owned PR merging and explicitly directed that Task 1 complete worker-created PR delivery too. Later tasks remain unstarted. The DeepSeek worker owns creation/push of the Task 1 PR; the controller owns this record, latest-head review, CI/rule checks, and squash merge to `main`. Release publication and Android installation are not included.
 
 This file is the historical proof of that pilot. The reusable steps and new-session handoff are in [Orca and DeepSeek workflow](../ORCA_WORKFLOW.md); root `AGENTS.md` directs future work to that procedure.
 
-After the pilot, the user approved a prospective default: assigned-task PRs may be squash merged to `main` by the controller after latest-head review, task validation, required CI, and repository rules pass, without repeated confirmation. That rule does not alter this record's local-only outcome or claim that Task 1 has a remote PR.
+The PR rule applies to this Task 1 closeout as well. Its original local-only pilot is historical evidence, not an exemption from the requested PR delivery. Track remote progress below; local acceptance alone does not establish final PR delivery.
 
 ## State
 
@@ -27,6 +27,14 @@ After the pilot, the user approved a prospective default: assigned-task PRs may 
 - Controller specification/quality review: accepted after one documentation correction; no open findings.
 - Integration: cherry-picked locally as `295e07d`, `9e58d46`, and `2822dcb`; integrated-tree checks passed. Task 1 pilot complete.
 - Worker report destination: `docs/execution/task-1-report.md` in the worker branch.
+
+## PR delivery closeout
+
+- Authorization: worker creates/pushes the PR; controller reviews the final head and required checks, then squash merges to `main` without asking again.
+- Scope: already-reviewed Task 1 Web foundation plus its design, execution/review records, and user-approved Orca/PR workflow documentation. No Task 2 or additional application features.
+- Handoff: latest committed controller baseline includes the accepted implementation and all subsequent review/workflow records. The original worker must use a new delivery branch from this baseline, not push its older pre-integration snapshot.
+- PR URL, delivery Dispatch, head SHA, GitHub CI, remote merge commit: pending worker creation and controller observation.
+- Current delivery verdict: not complete until the remote PR is observed merged. The local pilot's earlier completion verdict applies only to its recorded local checks.
 
 ## Preflight rulings
 

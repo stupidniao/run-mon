@@ -19,7 +19,8 @@ RunMon is an Android-first, local-first running application. The repository cont
 - A worker completion report starts controller review; it is not review acceptance. Fixes return to the assigned DeepSeek worker. Integrate only after review passes.
 - Keep controller review and acceptance in the versioned execution/review records. Orca `task-update --note` is worker-only; the controller must not use it to annotate settled worker tasks.
 - Standing PR policy, confirmed by the user on 2026-12-08: after the controller accepts the latest PR head, all task-required validation and required CI checks pass, conflicts are resolved, and repository branch/review rules are satisfied, the controller is authorized to squash merge the PR into `main` without asking again. Verify and bind the merge to the reviewed head SHA; any new commit requires renewed review/check evidence. Never bypass protection, required reviews, or failed/pending checks with admin privileges. Record PR URL, accepted head SHA, checks, and merge commit in the execution/review records.
-- Completed pilot: Task 1 has passed controller review and was integrated locally into `integration/task-1-web-foundation`, with no remote PR/merge performed. That historical local-only pilot remains unchanged by the new prospective PR policy. Tasks 2–7 remain unstarted and their design details remain draft. The policy authorizes delivery of assigned tasks, not additional task scope, release publication, or deployment.
+- PR delivery is complete only after the controller observes the remote PR as merged and records its merge commit. Local integration, worker completion, a created PR, or queued auto-merge alone must not be reported as final delivery.
+- Task 1 passed review and local integration; the user has now directed that its PR delivery be completed too. The original DeepSeek worker owns PR creation and push, while the controller owns latest-head review, CI/rule checks, and squash merge. Track current remote progress in `docs/execution/task-1-pilot.md`. Tasks 2–7 remain unstarted and their design details remain draft. The policy does not authorize additional task scope, release publication, or deployment.
 
 - `README.md`: project entry point and documentation index.
 - `docs/ORCA_WORKFLOW.md`: reusable Orca/DeepSeek procedure, task artifacts, resume instructions, and verified pilot lessons.
@@ -29,6 +30,7 @@ RunMon is an Android-first, local-first running application. The repository cont
 - `docs/superpowers/plans/2026-12-08-runmon-v1-initialization.md`: draft initialization and replay execution plan; keep its assumptions aligned with the design.
 - `docs/reviews/2026-12-08-tech-decision-review.md`: technical review and its disposition in the V1 design.
 - `docs/tasks/task-01-web-foundation.md`: self-contained DeepSeek Task 1 brief.
+- `docs/tasks/task-01-pr-delivery.md`: Task 1 worker-owned PR creation closeout; supersedes the original brief's local-only restriction for delivery.
 - `docs/execution/task-1-pilot.md`: controller-owned pilot status and review record.
 - `docs/execution/task-1-report.md`: worker implementation report for Task 1.
 - `docs/poc/toolchain.md`: selected Node/pnpm/tool versions, documentation links, and missing Android/Java prerequisites.
