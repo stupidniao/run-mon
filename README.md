@@ -32,9 +32,12 @@ pnpm dev
 
 The pilot exercised Orca dispatch, DeepSeek implementation, controller review, a DeepSeek correction, and local integration. Its initial provider-route blocker was resolved by selecting the existing DeepSeek account model; see the execution record for details.
 
+For subsequent tasks or a new controller session, follow the [Orca and DeepSeek workflow](docs/ORCA_WORKFLOW.md). It covers task handoff, review/fix loops, baseline selection, and recovery. The workflow and current acceptance records are local until their branch is explicitly pushed or otherwise synchronized.
+
 ## Project documents
 
 - [Project instructions](AGENTS.md)
+- [Orca and DeepSeek workflow](docs/ORCA_WORKFLOW.md)
 - [Product requirements and roadmap](docs/PRD.md)
 - [Technical decisions](docs/TECH_DECISION.md)
 - [V1 GPX replay design](docs/superpowers/specs/2026-12-07-v1-replay-design.md)

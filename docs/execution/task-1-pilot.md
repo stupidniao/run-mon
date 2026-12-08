@@ -6,6 +6,8 @@ Date: 2026-12-08.
 
 The user authorized Task 1 only to exercise Orca dispatch → DeepSeek implementation → controller review → fixes if needed → integration. Later tasks remain unstarted. The controller owns this record and integration; a DeepSeek Harness worker owns implementation and its report. No push, default-branch merge, publication, or Android installation is included.
 
+This file is the historical proof of that pilot. The reusable steps and new-session handoff are in [Orca and DeepSeek workflow](../ORCA_WORKFLOW.md); root `AGENTS.md` directs future work to that procedure.
+
 ## State
 
 - Controller/integration branch: `integration/task-1-web-foundation`, continued through `orchestrate/task-1-pilot`, `orchestrate/task-1-pilot-resume`, and `review/task-1-web-foundation`.

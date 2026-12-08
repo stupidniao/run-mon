@@ -14,6 +14,8 @@
 
 **Pilot progress:** DeepSeek completed Task 1 and one review correction in the original worktree. The controller accepted the result and integrated the commits locally; the pilot record separates final integration checks from the worker's earlier checks. No later task has started.
 
+**Execution method:** Future authorized tasks follow the [Orca and DeepSeek workflow](../../ORCA_WORKFLOW.md): this session coordinates and reviews; `dsh` workers implement and fix in isolated task worktrees. Start from a committed baseline containing accepted prerequisite work, and keep controller acceptance in the task's execution/review records.
+
 ## Global Constraints
 
 - Always create a new branch before making any change in this git repository.

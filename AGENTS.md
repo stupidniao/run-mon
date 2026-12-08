@@ -10,15 +10,18 @@ RunMon is an Android-first, local-first running application. The repository cont
 
 ## Orca execution workflow
 
+- Before dispatching or resuming work, read `docs/ORCA_WORKFLOW.md` and the latest task execution/review records. Preserve the verified controller/DeepSeek division of responsibilities across sessions.
 - The current controller session owns planning, task briefs, design decisions, code review, progress tracking, and integration.
 - DeepSeek Harness (`dsh`) workers perform implementation, tests, code fixes, and related documentation updates through Orca supervised orchestration. The controller reviews their changes rather than writing application code itself.
 - Start each implementation task in an Orca-managed child worktree on a new task branch based on the committed project baseline. Do not push, publish, merge into the default branch, or start later tasks unless included in the authorized scope.
+- Select a baseline commit that includes all required accepted task results and handoff documents. Do not default to `origin/main` when accepted work exists only on local integration branches.
 - Workers must not delegate to additional agents or review their own work as the controller. Send questions and completion reports through Orca's dispatch context. Return branch, commit IDs, checks with outcomes, limitations, and the report path.
 - A worker completion report starts controller review; it is not review acceptance. Fixes return to the assigned DeepSeek worker. Integrate only after review passes.
 - Keep controller review and acceptance in the versioned execution/review records. Orca `task-update --note` is worker-only; the controller must not use it to annotate settled worker tasks.
 - Current authorization: Task 1 (runnable Web workspace and quality checks) has passed controller review and is integrated into the local `integration/task-1-web-foundation` branch. Final integration check evidence is recorded in the pilot ledger. Tasks 2–7 remain unstarted and their design details remain draft; no default-branch merge, push, or publication is included.
 
 - `README.md`: project entry point and documentation index.
+- `docs/ORCA_WORKFLOW.md`: reusable Orca/DeepSeek procedure, task artifacts, resume instructions, and verified pilot lessons.
 - `docs/PRD.md`: product vision, release scope, and roadmap.
 - `docs/TECH_DECISION.md`: architectural direction and technical validation gates.
 - `docs/superpowers/specs/2026-12-07-v1-replay-design.md`: current V1 GPX replay design and its approval status.
